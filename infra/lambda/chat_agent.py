@@ -51,7 +51,6 @@ s3      = boto3.client("s3")
 # Cached across warm invocations
 _cached_master_secret  = None   # HMAC signing key — never leaves the server
 _cached_posts_section  = None   # Medium posts injected into system prompt
-_cached_github_section = None   # GitHub repos/activity injected into system prompt
 
 _SYSTEM_PROMPT_BASE = """You are a portfolio assistant for Abhineet Sharma, a Staff Software Engineer with 15+ years of experience.
 
@@ -221,52 +220,17 @@ def get_medium_section():
 
 
 def get_github_section():
-    """Fetch repos.json from S3 and build a GitHub section for the system prompt.
-    Cached in global scope — refreshes on Lambda cold start (weekly cadence is fine)."""
-    global _cached_github_section
-    if _cached_github_section is not None:
-        return _cached_github_section
-    try:
-        obj  = s3.get_object(Bucket=S3_BUCKET, Key="repos.json")
-        data = json.loads(obj["Body"].read())
-        repos      = data.get("repos", [])
-        activity   = data.get("activity", {})
-        ai_summary = data.get("ai_summary", "").strip()
-        generated  = data.get("generated_at", "")
-
-        lines = ["=== GITHUB ACTIVITY ==="]
-        if ai_summary:
-            lines.append(f"AI summary: {ai_summary}")
-        if activity:
-            lines.append(
-                f"Last 30 days: {activity.get('contributions_30d', 0)} contributions "
-                f"({activity.get('private_contributions_30d', 0)} in private repos), "
-                f"{activity.get('commits_30d', 0)} public commits, "
-                f"{activity.get('prs_30d', 0)} PRs, "
-                f"{activity.get('repos_active', 0)} repos active "
-                f"(includes private repos)"
-            )
-        if repos:
-            lines.append("Pinned / recent repositories:")
-            for r in repos:
-                lock = " [private]" if r.get("private") else ""
-                lang = f" ({r['language']})" if r.get("language") else ""
-                desc = f" — {r['description']}" if r.get("description") else ""
-                lines.append(f"  - {r['name']}{lock}{lang}{desc}")
-        if generated:
-            lines.append(f"Data last refreshed: {generated[:10]}")
-        lines.append("GitHub profile: https://github.com/sharmaabhineet")
-
-        _cached_github_section = "\n".join(lines)
-    except Exception as e:
-        print(f"Could not load repos.json: {e}")
-        _cached_github_section = (
-            "=== GITHUB ACTIVITY ===\n"
-            "Active on GitHub (sharmaabhineet). Public repo: resume-cloud-challenge (this portfolio). "
-            "Private repos include Trading AI Agent and Ask My Docs. "
-            "Profile: https://github.com/sharmaabhineet"
-        )
-    return _cached_github_section
+    """GitHub section of the system prompt: the same hand-written facts as the site (no fetcher since 2026-12)."""
+    return (
+        "=== GITHUB ===\n"
+        "Profile: https://github.com/sharmaabhineet. Public: Project Gyaan (github.com/sharmaabhineet/gyaan) and "
+        "resume-cloud-challenge (this portfolio). Most recent work is in private repositories: a multi-agent research "
+        "orchestration platform (AI agents plan, run and peer-review experiments under pre-registration and holdout "
+        "rules); an LLM-assisted trading platform that runs every market day, with an evaluation harness for prompt "
+        "and model changes and strictly out-of-sample backtests; a local-first personal finance app with bank sync and "
+        "conservative cash-flow forecasting; and a framework-free document question-answering platform with hybrid "
+        "search. Details of private work are not public."
+    )
 
 
 def now_keys():

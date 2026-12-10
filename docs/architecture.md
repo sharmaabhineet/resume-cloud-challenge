@@ -675,14 +675,16 @@ resume-cloud-challenge/
 
 ## Content freshness and failure handling (2026-12 review)
 
-- **Medium** (`infra/lambda/medium_fetcher.py`): weekly (Monday; invoke by hand after publishing to show a post sooner); canonical URLs (tracking query removed); newest first; one
+- **Medium** (`infra/lambda/medium_fetcher.py`): weekly (Monday) and on every `terraform apply`
+  (`aws_lambda_invocation.medium_fetcher_on_deploy`, `source=deploy`: a Medium outage is reported, never fails the deploy); canonical URLs (tracking query removed); newest first; one
   entry per article; summaries keyed by a content hash and reused; a failed summary keeps the previous one; a fetch
   failure, malformed XML or an empty feed leaves the last good `posts.json` (SNS alert). Writes `writing.html`.
-- **GitHub** (`infra/lambda/github_fetcher.py`): weekly; pinned repos first, then public, non-fork, non-archived
-  repos pushed in the last `RECENT_DAYS` (730); private repos are never cards and nothing is read from them (30-day
-  counts only). No AI: the "what I'm working on" paragraph is written by hand in `index.html`
-  (`#github-summary-text`); edit it there. Rate limits or failures leave the last good `repos.json`. Writes `code.html`.
+- **GitHub**: no fetcher (removed 2026-12-10, owner). The summary paragraph and the repo cards are hand-written in
+  `index.html` (`#github-summary-text`, `#repos-grid`); the chat assistant has the same facts in `get_github_section()`.
 - **No-JavaScript readers and search engines** get the static page (title, profile, projects including Gyaan), plus
-  `writing.html` and `code.html` linked from the page and listed in the sitemap. Those two pages are written by the
-  Lambdas, not Terraform, so a deploy never overwrites them.
+  `writing.html` linked from the page and listed in the sitemap. It is written by the Medium Lambda, not Terraform,
+  so a deploy never overwrites it.
 - **Browser**: feed text is escaped and only `https://` links are clickable; errors link to the last saved page.
+
+> **2026-12-10:** the GitHub fetcher Lambda, its schedule, role and the GitHub PAT secret were removed; sections 7 and
+> the cost table above describe the earlier design.

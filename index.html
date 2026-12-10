@@ -933,7 +933,7 @@
     <div class="container">
       <h2 class="section-title">GitHub</h2>
 
-      <!-- What I'm working on: written by hand (edit here). Activity counts come from repos.json. -->
+      <!-- What I'm working on: written by hand (edit here). -->
       <div id="github-summary-wrap" class="mb-4" data-aos="fade-up">
         <div class="github-summary-card">
           <p id="github-summary-text" class="mb-1">
@@ -945,16 +945,25 @@
             In public, I&rsquo;m building <a href="https://github.com/sharmaabhineet/gyaan" target="_blank" rel="noopener">Project Gyaan</a>,
             an AI-native research assistant developed alongside an article series.
           </p>
-          <div class="post-ai-credit" id="github-activity-line" hidden>
-            <i class="fab fa-github" aria-hidden="true"></i> <span id="github-activity-stats"></span>
-          </div>
         </div>
       </div>
 
       <!-- Repo cards -->
+      <!-- Public repositories, written by hand (edit here when a repo is worth showing). -->
       <div id="repos-grid" class="row g-3">
-        <div class="col-12 text-center py-4" id="repos-loading">
-          <span style="color:var(--text-muted); font-size:.875rem;">Loading repositories&hellip; <a href="code.html">All public repositories</a></span>
+        <div class="col-md-6 col-lg-4" data-aos="fade-up">
+          <div class="repo-card">
+            <div class="repo-name"><a href="https://github.com/sharmaabhineet/gyaan" target="_blank" rel="noopener">gyaan</a></div>
+            <p class="repo-desc">An AI-native system built from first principles, evolving one architectural decision at a time.</p>
+            <div class="repo-meta"><span class="repo-lang"><span class="repo-lang-dot"></span>Python</span></div>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4" data-aos="fade-up">
+          <div class="repo-card">
+            <div class="repo-name"><a href="https://github.com/sharmaabhineet/resume-cloud-challenge" target="_blank" rel="noopener">resume-cloud-challenge</a></div>
+            <p class="repo-desc">Cloud Resume: static site on AWS (S3 + CloudFront + Lambda + Terraform + CI/CD) &mdash; this portfolio.</p>
+            <div class="repo-meta"><span class="repo-lang"><span class="repo-lang-dot"></span>HTML</span></div>
+          </div>
         </div>
       </div>
 
@@ -1220,73 +1229,6 @@
         localStorage.setItem('theme', isDark ? 'dark' : 'light');
       });
     })();
-
-    // ---- GitHub repos ----
-    fetch('/repos.json')
-      .then(function(r) { return r.ok ? r.json() : Promise.reject(); })
-      .then(function(data) {
-        var grid = document.getElementById('repos-grid');
-        var generatedAt = data.generated_at
-          ? new Date(data.generated_at).toLocaleDateString('en-US', {
-              year: 'numeric',
-              month: 'short',
-              day: 'numeric'
-            })
-          : '';
-
-        // Activity counts under the hand-written summary
-        var a = data.activity;
-        if (a) {
-          var stats = '';
-          if (a && a.contributions_30d != null) {
-            stats = a.contributions_30d + ' contributions in the last 30 days';
-            if (a.private_contributions_30d > a.contributions_30d / 2) {
-              stats += ', mostly in private repos';
-            }
-          } else if (a) {
-            stats = a.commits_30d + ' commits &middot; ' +
-              a.repos_active + ' repos active (last 30 days)';
-          }
-          document.getElementById('github-activity-stats').innerHTML = generatedAt
-            ? stats + ' &middot; Updated ' + generatedAt
-            : stats;
-          document.getElementById('github-activity-line').hidden = false;
-        }
-
-        if (!data.repos || data.repos.length === 0) {
-          grid.innerHTML = '<div class="col-12"><p style="color:var(--text-muted);">No repositories found.</p></div>';
-          return;
-        }
-        grid.innerHTML = data.repos.map(function(r) {
-          var lang = r.language
-            ? '<span class="repo-lang"><span class="repo-lang-dot"></span>' + esc(r.language) + '</span>'
-            : '';
-          var stars = r.stars > 0
-            ? '<span><i class="fas fa-star"></i> ' + esc(r.stars) + '</span>'
-            : '';
-          var lock = r.private
-            ? '<i class="fas fa-lock repo-private" title="Private"></i> '
-            : '';
-          var topics = (r.topics || []).slice(0, 3).map(function(t) {
-            return '<span class="post-tag">' + esc(t) + '</span>';
-          }).join('');
-          return '<div class="col-md-6 col-lg-4" data-aos="fade-up">' +
-            '<div class="repo-card">' +
-              '<div class="repo-name">' + lock +
-                '<a href="' + safeUrl(r.url) + '" target="_blank" rel="noopener">' + esc(r.name) + '</a>' +
-              '</div>' +
-              '<p class="repo-desc">' + esc(r.description) + '</p>' +
-              '<div class="repo-meta">' + lang + stars + '</div>' +
-              '<div class="post-tags mt-2">' + topics + '</div>' +
-            '</div>' +
-          '</div>';
-        }).join('');
-        if (window.AOS) AOS.refresh();
-      })
-      .catch(function() {
-        document.getElementById('repos-loading').innerHTML =
-          '<p style="color:var(--text-muted);font-size:.875rem;">Repositories are unavailable right now. <a href="code.html">See the last saved list</a>.</p>';
-      });
 
     // ---- Contact form ----
     document.getElementById('contactForm').addEventListener('submit', function(e) {

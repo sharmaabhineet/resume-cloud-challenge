@@ -118,3 +118,16 @@ resource "aws_lambda_permission" "medium_fetcher_eventbridge" {
   principal     = "events.amazonaws.com"
   source_arn    = aws_cloudwatch_event_rule.medium_fetcher_weekly.arn
 }
+
+
+# Refresh posts.json / writing.html on every terraform apply (deploy), so new fetcher code and new posts show
+# immediately. timestamp() changes on every plan, so this always re-runs. With source=deploy the fetcher reports a
+# failure (Medium down) in its result instead of raising, so a deploy never fails because of Medium; the last good
+# files stay in place.
+resource "aws_lambda_invocation" "medium_fetcher_on_deploy" {
+  function_name = aws_lambda_function.medium_fetcher.function_name
+  input         = jsonencode({ source = "deploy" })
+  triggers = {
+    deploy = timestamp()
+  }
+}

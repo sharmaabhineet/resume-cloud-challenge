@@ -54,14 +54,14 @@ def test_gyaan_is_featured_with_public_links_and_no_unbuilt_claims():
 
 
 def test_crawlable_links_to_snapshot_pages_and_sitemap():
-    assert 'href="writing.html"' in INDEX and 'href="code.html"' in INDEX
+    assert 'href="writing.html"' in INDEX and "code.html" not in INDEX
     sm = (ROOT / "sitemap.xml").read_text()
-    assert "/writing.html</loc>" in sm and "/code.html</loc>" in sm
+    assert "/writing.html</loc>" in sm and "code.html" not in sm
     assert "Sitemap: https://portfolio.sharmaabhineet.com/sitemap.xml" in (ROOT / "robots.txt").read_text()
 
 
 def test_internal_links_point_at_files_that_exist_or_are_generated():
-    generated = {"writing.html", "code.html", "posts.json", "repos.json"}
+    generated = {"writing.html", "posts.json"}
     for t, a in parse(INDEX).tags:
         href = a.get("href") or a.get("src")
         if not href or href.startswith(("http", "#", "mailto:", "data:", "/")) or t not in ("a", "link", "img", "script"):
@@ -72,7 +72,7 @@ def test_internal_links_point_at_files_that_exist_or_are_generated():
 
 def test_feed_text_is_escaped_before_it_reaches_the_page():
     js = INDEX[INDEX.index("function esc(v)"):]
-    for raw in ("+ p.title +", "+ p.summary +", "+ r.description", "+ r.name +", "+ t +"):
+    for raw in ("+ p.title +", "+ p.summary +", "+ t +"):
         assert raw not in js, raw
 
 
@@ -80,7 +80,13 @@ def test_github_summary_is_hand_written_in_the_page():
     wrap = INDEX[INDEX.index('id="github-summary-wrap"'):INDEX.index("<!-- Repo cards -->")]
     assert "multi-agent research orchestration platform" in wrap and "Project Gyaan" in wrap
     assert "Claude" not in wrap and "Bedrock" not in wrap
-    assert "ai_summary" not in INDEX
+    assert "ai_summary" not in INDEX and "repos.json" not in INDEX
+
+
+def test_repo_cards_are_static_and_public_only():
+    grid = INDEX[INDEX.index('id="repos-grid"'):INDEX.index("View all on GitHub")]
+    assert "https://github.com/sharmaabhineet/gyaan" in grid and "resume-cloud-challenge" in grid
+    assert "Loading" not in grid and "fa-lock" not in grid
 
 
 def test_project_pages_have_canonical_and_previews():

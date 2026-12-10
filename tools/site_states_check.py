@@ -1,5 +1,5 @@
 """Browser check of the home page's loading, success, empty and error states, the no-JavaScript view, phone width
-and (optionally) axe. posts.json / repos.json are stubbed, so it needs no AWS and no network.
+and (optionally) axe. posts.json is stubbed, so it needs no AWS and no network.
 Usage: python -m http.server 8811 (in the repo root), then python tools/site_states_check.py http://127.0.0.1:8811
 Set AXE_JS=/path/to/axe.min.js to run axe-core on the page."""
 import json
@@ -35,7 +35,7 @@ def page(b, posts=None, repos=None, status=200, js=True, width=1360):
     def stub(body):
         payload = json.dumps(body if body is not None else {})
         return lambda route: route.fulfill(status=status, content_type="application/json", body=payload)
-    for path, body in (("/posts.json", posts), ("/repos.json", repos)):
+    for path, body in (("/posts.json", posts),):
         pg.route(f"**{path}", stub(body))
     pg.goto(B + "/index.html")
     pg.wait_for_timeout(1200)
@@ -49,19 +49,17 @@ with sync_playwright() as p:
     ok(pg.locator("#posts-grid b").count() == 0 and "<b>Non-Deterministic</b>" in pg.locator("#posts-grid").inner_text(),
        "post titles are shown as text, not HTML")
     ok(pg.locator('#posts-grid a[href^="javascript:"]').count() == 0, "a non-https link is not clickable as a script")
-    ok(pg.locator("#repos-grid .repo-card").count() == 1 and pg.locator("#github-activity-line").is_visible(),
-       "repos and the activity counts render under the hand-written summary")
+    ok(pg.locator("#repos-grid .repo-card").count() == 2 and pg.locator("#github-summary-text").is_visible(),
+       "hand-written GitHub summary and repo cards are shown")
     pg = page(b, {"posts": []}, {"repos": []})
     ok("No posts yet." in pg.locator("#posts-grid").inner_text(), "empty posts state")
-    ok("No repositories found." in pg.locator("#repos-grid").inner_text(), "empty repos state")
     pg = page(b, status=500)
     ok("See the last saved list" in pg.locator("#posts-grid").inner_text(), "posts error state links the saved page")
-    ok("See the last saved list" in pg.locator("#repos-grid").inner_text(), "repos error state links the saved page")
     pg = page(b, js=False)
     txt = pg.locator("body").inner_text()
     ok("Project Gyaan" in txt and "Staff Software Engineer" in txt, "no-JS: Gyaan and title are in the page")
-    ok(pg.locator('a[href="writing.html"]').count() > 0 and pg.locator('a[href="code.html"]').count() > 0,
-       "no-JS: links to the plain writing and code pages")
+    ok(pg.locator('a[href="writing.html"]').count() > 0 and pg.locator("#repos-grid .repo-card").count() == 2,
+       "no-JS: link to the plain writing page; repo cards are in the page")
     pg = page(b, POSTS, REPOS, width=390)
     ok(pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), "no sideways scroll at 390px")
     if os.environ.get("AXE_JS"):

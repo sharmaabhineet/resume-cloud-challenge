@@ -259,4 +259,6 @@ def handler(event, context, s3=None, invoke=None, fetch=None):
     except Exception as e:
         log("medium_fetcher_failed", error=str(e))
         notify_failure(str(e))
+        if isinstance(event, dict) and event.get("source") == "deploy":
+            return {"statusCode": 502, "error": str(e), "kept_previous": True}  # never fail a deploy over Medium
         raise
