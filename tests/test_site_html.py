@@ -74,3 +74,10 @@ def test_feed_text_is_escaped_before_it_reaches_the_page():
     js = INDEX[INDEX.index("function esc(v)"):]
     for raw in ("+ p.title +", "+ p.summary +", "+ r.description", "+ r.name +", "+ t +"):
         assert raw not in js, raw
+
+
+def test_github_summary_is_hand_written_in_the_page():
+    wrap = INDEX[INDEX.index('id="github-summary-wrap"'):INDEX.index("<!-- Repo cards -->")]
+    assert "multi-agent research orchestration platform" in wrap and "Project Gyaan" in wrap
+    assert "Claude" not in wrap and "Bedrock" not in wrap
+    assert "ai_summary" not in INDEX

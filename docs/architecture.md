@@ -353,7 +353,7 @@ EventBridge (weekly) → Lambda → GitHub GraphQL (pinned + public repos pushed
     "repos_active":    1,
     "active_repo_list": ["sharmaabhineet/resume-cloud-challenge"]
   },
-  "ai_summary": "Active across cloud infrastructure and backend projects with recent commits in Terraform and Python."
+  "activity": {"contributions_30d": 303, "private_contributions_30d": 300, "...": "..."}
 }
 ```
 
@@ -679,10 +679,9 @@ resume-cloud-challenge/
   entry per article; summaries keyed by a content hash and reused; a failed summary keeps the previous one; a fetch
   failure, malformed XML or an empty feed leaves the last good `posts.json` (SNS alert). Writes `writing.html`.
 - **GitHub** (`infra/lambda/github_fetcher.py`): weekly; pinned repos first, then public, non-fork, non-archived
-  repos pushed in the last `RECENT_DAYS` (730); private repos are never cards and nothing is read from them. The
-  work summary sees public repos and commit subjects, 30-day counts and the owner-written themes in
-  `infra/private-work.json` (edit that file to change how private work is described). A failed summary keeps the
-  previous one; rate limits or failures leave the last good `repos.json`. Writes `code.html`.
+  repos pushed in the last `RECENT_DAYS` (730); private repos are never cards and nothing is read from them (30-day
+  counts only). No AI: the "what I'm working on" paragraph is written by hand in `index.html`
+  (`#github-summary-text`); edit it there. Rate limits or failures leave the last good `repos.json`. Writes `code.html`.
 - **No-JavaScript readers and search engines** get the static page (title, profile, projects including Gyaan), plus
   `writing.html` and `code.html` linked from the page and listed in the sitemap. Those two pages are written by the
   Lambdas, not Terraform, so a deploy never overwrites them.

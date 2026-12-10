@@ -10,7 +10,7 @@ Personal portfolio website built as part of the [Cloud Resume Challenge](https:/
 - **Visitor counter** — serverless hit counter (Lambda + API Gateway + DynamoDB)
 - **Contact form** — spam-protected email delivery via SES
 - **Medium blog fetcher** — weekly Lambda pulls the latest posts, adds AI summaries (Bedrock, only for new or edited posts) and writes `posts.json` + a crawlable `writing.html`
-- **GitHub repo fetcher** — weekly Lambda shows pinned + recently active public repos with an AI work summary (Bedrock) and writes `repos.json` + a crawlable `code.html`
+- **GitHub repo fetcher** — weekly Lambda shows pinned + recently active public repos and 30-day activity counts (no AI; the work summary is hand-written in `index.html`) and writes `repos.json` + a crawlable `code.html`
 - **301 redirect** — `resume.sharmaabhineet.com` → `portfolio.sharmaabhineet.com` via CloudFront Function
 - **CI/CD** — GitHub Actions deploys on every push to `master` (OIDC, Terraform apply, cache invalidation)
 - **Security scanning** — Checkov runs on every deploy with documented skip justifications

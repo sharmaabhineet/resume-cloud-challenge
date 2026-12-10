@@ -926,14 +926,20 @@
     <div class="container">
       <h2 class="section-title">GitHub</h2>
 
-      <!-- AI activity summary -->
-      <div id="github-summary-wrap" style="display:none;" class="mb-4" data-aos="fade-up">
+      <!-- What I'm working on: written by hand (edit here). Activity counts come from repos.json. -->
+      <div id="github-summary-wrap" class="mb-4" data-aos="fade-up">
         <div class="github-summary-card">
-          <p id="github-summary-text" class="mb-1"></p>
-          <div class="post-ai-credit">
-            <i class="fas fa-robot"></i> Summary by Claude Haiku &middot; AWS Bedrock
-            &nbsp;&middot;&nbsp;
-            <span id="github-activity-stats"></span>
+          <p id="github-summary-text" class="mb-1">
+            Most of my recent work lives in private repositories: a multi-agent research orchestration platform where
+            AI agents plan, run and peer-review experiments under pre-registration and holdout rules; an LLM-assisted
+            trading platform that runs every market day, with an evaluation harness for prompt and model changes and
+            strictly out-of-sample backtests; a local-first personal finance app with bank sync and conservative
+            cash-flow forecasting; and a framework-free document question-answering platform with hybrid search.
+            In public, I&rsquo;m building <a href="https://github.com/sharmaabhineet/gyaan" target="_blank" rel="noopener">Project Gyaan</a>,
+            an AI-native research assistant developed alongside an article series.
+          </p>
+          <div class="post-ai-credit" id="github-activity-line" hidden>
+            <i class="fab fa-github" aria-hidden="true"></i> <span id="github-activity-stats"></span>
           </div>
         </div>
       </div>
@@ -1219,10 +1225,9 @@
             })
           : '';
 
-        // AI summary
-        if (data.ai_summary) {
-          document.getElementById('github-summary-text').textContent = data.ai_summary;
-          var a = data.activity;
+        // Activity counts under the hand-written summary
+        var a = data.activity;
+        if (a) {
           var stats = '';
           if (a && a.contributions_30d != null) {
             stats = a.contributions_30d + ' contributions in the last 30 days';
@@ -1234,9 +1239,9 @@
               a.repos_active + ' repos active (last 30 days)';
           }
           document.getElementById('github-activity-stats').innerHTML = generatedAt
-            ? stats + ' &middot; Generated ' + generatedAt
+            ? stats + ' &middot; Updated ' + generatedAt
             : stats;
-          document.getElementById('github-summary-wrap').style.display = '';
+          document.getElementById('github-activity-line').hidden = false;
         }
 
         if (!data.repos || data.repos.length === 0) {

@@ -1,7 +1,7 @@
 import json
 
 import pytest
-from conftest import FakeS3, bedrock_reply
+from conftest import FakeS3
 
 import github_fetcher as gf
 
@@ -20,24 +20,18 @@ def data(pinned, recent):
 ACTIVITY = {"user": {"contributionsCollection": {
     "totalCommitContributions": 2, "totalPullRequestContributions": 1, "totalIssueContributions": 0,
     "totalRepositoriesWithContributedCommits": 2, "totalPullRequestReviewContributions": 0,
-    "restrictedContributionsCount": 300, "contributionCalendar": {"totalContributions": 303},
-    "commitContributionsByRepository": [
-        {"repository": {"nameWithOwner": "sharmaabhineet/gyaan", "isPrivate": False}},
-        {"repository": {"nameWithOwner": "sharmaabhineet/secret", "isPrivate": True}}]}}}
+    "restrictedContributionsCount": 300, "contributionCalendar": {"totalContributions": 303}}}}
 
 
 def fake_github(repos_data, rate_limited=False):
-    seen = []
+    queries = []
 
     def graphql(query, variables=None):
+        queries.append(query)
         if rate_limited:
             raise gf.RateLimited("GitHub rate limit (403)")
         return ACTIVITY if "contributionsCollection" in query else repos_data
-
-    def rest(path):
-        seen.append(path)
-        return [{"commit": {"message": "feat: deterministic prompt\n\nbody"}}]
-    return (graphql, rest), seen
+    return graphql, queries
 
 
 def test_pinned_first_then_recent_public_filling_up():
@@ -67,46 +61,26 @@ def test_metadata_uses_last_push_and_respects_limit():
     assert out[0]["language"] == "Python" and out[0]["topics"] == ["ai"]
 
 
-def test_handler_writes_repos_and_crawlable_page_without_private_content():
-    gh, seen = fake_github(data([repo("resume-cloud-challenge")], [repo("gyaan", desc="An <AI> system")]))
+def test_handler_writes_repos_counts_and_crawlable_page_without_ai_or_private_content():
+    gh, queries = fake_github(data([repo("resume-cloud-challenge")], [repo("gyaan", desc="An <AI> system")]))
     s3 = FakeS3()
-    prompts = []
-
-    def invoke(body):
-        prompts.append(json.loads(body)["messages"][0]["content"])
-        return bedrock_reply("Builds AI-native systems.")
-    r = gf.handler({}, None, s3=s3, github=gh, invoke=invoke)
+    r = gf.handler({}, None, s3=s3, github=gh)
     assert r["statusCode"] == 200 and set(s3.puts) == {"repos.json", "code.html"}
     out = json.loads(s3.objects["repos.json"])
     assert [x["name"] for x in out["repos"]] == ["resume-cloud-challenge", "gyaan"]
-    assert out["ai_summary"] == "Builds AI-native systems." and "contributed_repos" not in out["activity"]
-    assert all("secret" not in p for p in seen)  # no content read from private repos
-    assert "untrusted" in prompts[0] and "<data>" in prompts[0]
+    assert "ai_summary" not in out and out["activity"]["contributions_30d"] == 303
+    assert out["activity"]["private_contributions_30d"] == 300
+    assert not any("nameWithOwner" in q for q in queries)  # private repo names are never even fetched
+    assert not hasattr(gf, "bedrock_summary")
     page = s3.objects["code.html"].decode()
     assert "An &lt;AI&gt; system" in page and "https://github.com/sharmaabhineet/gyaan" in page
-
-
-def test_private_themes_go_into_prompt_only_as_written():
-    p = gf.summary_prompt([gf._card(repo("gyaan"))], {"contributions_30d": 10, "private_contributions_30d": 8}, [],
-                          private_work=["A personal finance app with conservative cash-flow alerts"])
-    assert "A personal finance app with conservative cash-flow alerts" in p and "never invent" in p
-
-
-def test_failed_summary_keeps_previous():
-    gh, _ = fake_github(data([], [repo("gyaan")]))
-    s3 = FakeS3({"repos.json": {"ai_summary": "Earlier good summary."}})
-
-    def broken(body):
-        raise RuntimeError("throttled")
-    gf.handler({}, None, s3=s3, github=gh, invoke=broken)
-    assert json.loads(s3.objects["repos.json"])["ai_summary"] == "Earlier good summary."
 
 
 def test_rate_limit_keeps_previous_repos():
     gh, _ = fake_github(None, rate_limited=True)
     s3 = FakeS3({"repos.json": {"repos": [{"name": "old"}]}})
     with pytest.raises(gf.RateLimited):
-        gf.handler({}, None, s3=s3, github=gh, invoke=lambda b: bedrock_reply("x"))
+        gf.handler({}, None, s3=s3, github=gh)
     assert s3.puts == []
 
 

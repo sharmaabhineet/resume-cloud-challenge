@@ -23,7 +23,7 @@ POSTS = {"updated": "2026-12-10T09:00:00Z", "total_posts": 2, "top_tags": [{"tag
      "published": "Nov 11, 2026", "tags": ["ai"], "reading_time": 7, "summary": "A summary.", "thumbnail": None},
     {"title": "Second", "url": "javascript:alert(1)", "published": "Sep 18, 2026", "tags": [], "reading_time": 5,
      "summary": "", "thumbnail": None}]}
-REPOS = {"generated_at": "2026-12-10T09:30:00+00:00", "ai_summary": "Builds AI-native systems.",
+REPOS = {"generated_at": "2026-12-10T09:30:00+00:00",
          "activity": {"contributions_30d": 10, "private_contributions_30d": 8, "commits_30d": 2, "repos_active": 2},
          "repos": [{"name": "gyaan", "description": "An AI-native system", "url": "https://github.com/sharmaabhineet/gyaan",
                     "private": False, "language": "Python", "stars": 0, "forks": 0, "topics": [], "updated_at": ""}]}
@@ -49,8 +49,8 @@ with sync_playwright() as p:
     ok(pg.locator("#posts-grid b").count() == 0 and "<b>Non-Deterministic</b>" in pg.locator("#posts-grid").inner_text(),
        "post titles are shown as text, not HTML")
     ok(pg.locator('#posts-grid a[href^="javascript:"]').count() == 0, "a non-https link is not clickable as a script")
-    ok(pg.locator("#repos-grid .repo-card").count() == 1 and pg.locator("#github-summary-text").inner_text() != "",
-       "repos and the activity summary render")
+    ok(pg.locator("#repos-grid .repo-card").count() == 1 and pg.locator("#github-activity-line").is_visible(),
+       "repos and the activity counts render under the hand-written summary")
     pg = page(b, {"posts": []}, {"repos": []})
     ok("No posts yet." in pg.locator("#posts-grid").inner_text(), "empty posts state")
     ok("No repositories found." in pg.locator("#repos-grid").inner_text(), "empty repos state")
