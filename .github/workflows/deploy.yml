@@ -65,6 +65,20 @@ jobs:
         run: terraform apply -auto-approve tfplan
         working-directory: infra
 
+      # Refresh posts.json/writing.html and repos.json/code.html on every deploy, so content (and new fetcher code)
+      # shows right away instead of at the next weekly run. A failure here (Medium or GitHub down) doesn't fail the
+      # deploy: the fetchers keep the last good files.
+      - name: Refresh Medium and GitHub content
+        run: |
+          for fn in resume-medium-fetcher resume-github-fetcher; do
+            # the invoke call's own output carries FunctionError when the Lambda raised
+            if resp=$(aws lambda invoke --function-name "$fn" --cli-read-timeout 120 out.json) && ! grep -q FunctionError <<<"$resp"; then
+              echo "$fn: $(cat out.json)"
+            else
+              echo "::warning::$fn did not refresh: $(cat out.json 2>/dev/null)"
+            fi
+          done
+
       - name: Invalidate CloudFront cache
         run: |
           DISTRIBUTION_ID=$(terraform output -raw cloudfront_id)

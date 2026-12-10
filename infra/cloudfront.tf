@@ -44,6 +44,8 @@ resource "aws_cloudfront_distribution" "apex_redirect" {
     cached_methods         = ["GET", "HEAD"]
 
     cache_policy_id = "658327ea-f89d-4fab-a63d-7e88639e58f6"
+    # AWS managed SecurityHeadersPolicy: HSTS, X-Frame-Options SAMEORIGIN, nosniff, referrer policy (no cost)
+    response_headers_policy_id = "67f7725c-6f97-4210-82d7-5512b31e9d03"
 
     function_association {
       event_type   = "viewer-request"
@@ -113,6 +115,8 @@ resource "aws_cloudfront_distribution" "resume_redirect" {
 
     # AWS managed CachingOptimized policy
     cache_policy_id = "658327ea-f89d-4fab-a63d-7e88639e58f6"
+    # AWS managed SecurityHeadersPolicy: HSTS, X-Frame-Options SAMEORIGIN, nosniff, referrer policy (no cost)
+    response_headers_policy_id = "67f7725c-6f97-4210-82d7-5512b31e9d03"
 
     function_association {
       event_type   = "viewer-request"
@@ -163,6 +167,8 @@ resource "aws_cloudfront_distribution" "website" {
 
     # AWS managed CachingOptimized policy
     cache_policy_id = "658327ea-f89d-4fab-a63d-7e88639e58f6"
+    # AWS managed SecurityHeadersPolicy: HSTS, X-Frame-Options SAMEORIGIN, nosniff, referrer policy (no cost)
+    response_headers_policy_id = "67f7725c-6f97-4210-82d7-5512b31e9d03"
   }
 
   restrictions {
