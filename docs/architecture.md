@@ -91,7 +91,7 @@ A fully cloud-hosted portfolio website that demonstrates real-world AWS skills:
 
 ## 3. Infrastructure
 
-All resources are managed by Terraform (local state). Provider versions are pinned in `.terraform.lock.hcl`.
+All resources are managed by Terraform (state in the S3 backend, `terraform/terraform.tfstate`). Provider versions are pinned in `.terraform.lock.hcl`.
 
 ### Providers
 
@@ -255,7 +255,7 @@ EventBridge (weekly) → Lambda → Medium RSS feed → strip HTML → Bedrock (
 | Schedule | Every Monday at 09:00 UTC (`cron(0 9 ? * MON *)`) |
 | Medium feed | `https://medium.com/feed/@sharmaabhineet` |
 | Max posts | `6` (configurable via `MAX_POSTS` env var) |
-| Bedrock model | `anthropic.claude-3-haiku-20240307-v1:0` |
+| Bedrock model | `us.anthropic.claude-haiku-4-5-20251001-v1:0` |
 | Output | `posts.json` in S3 website bucket |
 | Log group | `/aws/lambda/resume-medium-fetcher` (14-day retention) |
 
@@ -286,9 +286,9 @@ EventBridge (weekly) → Lambda → Medium RSS feed → strip HTML → Bedrock (
 ### AI Summary
 
 - Post content HTML is stripped to plain text and truncated to ~3,000 characters
-- Sent to Claude 3 Haiku via AWS Bedrock with a prompt requesting a max 25-word summary
+- Sent to Claude Haiku 4.5 via AWS Bedrock (post text fenced as untrusted data) for a max 25-word summary; reused while the post is unchanged, kept if Bedrock fails
 - Stored in `posts.json` — generated once per Lambda run, not on page load
-- Cost: ~$0.12/year at weekly cadence
+- Cost: cents per year (Bedrock runs only for new or edited posts)
 - Attribution shown on each post card: "Summary by Claude Haiku · AWS Bedrock"
 
 ### Manual Invocation
@@ -304,7 +304,7 @@ EventBridge (weekly) → Lambda → Medium RSS feed → strip HTML → Bedrock (
 ### Flow
 
 ```
-EventBridge (weekly) → Lambda → GitHub GraphQL API (pinned repos) → fallback: REST (recent repos)
+EventBridge (weekly) → Lambda → GitHub GraphQL (pinned + public repos pushed in the last 2 years)
                                                                               ↓
                                                            Bedrock (Claude Haiku activity summary)
                                                                               ↓
@@ -323,7 +323,7 @@ EventBridge (weekly) → Lambda → GitHub GraphQL API (pinned repos) → fallba
 | Max repos | `6` (configurable via `MAX_REPOS` env var) |
 | Repo source | Pinned repos (GraphQL) → fallback to recently pushed (REST) |
 | PAT storage | AWS Secrets Manager — `resume/github-pat` |
-| Bedrock model | `anthropic.claude-3-haiku-20240307-v1:0` |
+| Bedrock model | `us.anthropic.claude-haiku-4-5-20251001-v1:0` |
 | Output | `repos.json` in S3 website bucket |
 | Log group | `/aws/lambda/resume-github-fetcher` (14-day retention) |
 
@@ -332,7 +332,7 @@ EventBridge (weekly) → Lambda → GitHub GraphQL API (pinned repos) → fallba
 ```json
 {
   "generated_at": "2026-03-10T14:00:00Z",
-  "source": "pinned",
+  "source": "pinned+recent",
   "repos": [
     {
       "name":        "resume-cloud-challenge",
@@ -353,7 +353,7 @@ EventBridge (weekly) → Lambda → GitHub GraphQL API (pinned repos) → fallba
     "repos_active":    1,
     "active_repo_list": ["sharmaabhineet/resume-cloud-challenge"]
   },
-  "ai_summary": "Active across cloud infrastructure and backend projects with recent commits in Terraform and Python."
+  "activity": {"contributions_30d": 303, "private_contributions_30d": 300, "...": "..."}
 }
 ```
 
@@ -486,7 +486,7 @@ User submits form → POST /contact → API Gateway → Lambda → SES → email
 | Lambda (medium fetcher) | $0 | Negligible (weekly runs) |
 | Lambda (github fetcher) | $0 | Negligible (weekly runs) |
 | Lambda (contact handler) | $0 | Negligible (on-demand) |
-| Bedrock (Claude Haiku) | $0 | ~$0.12/year at weekly cadence |
+| Bedrock (Claude Haiku 4.5) | $0 | well under $1/year (Medium: new posts only; GitHub: one call a week) |
 | Secrets Manager (GitHub PAT) | **$0.40** | Per secret/month |
 | CloudWatch Logs | $0 | $0.50/GB ingested |
 | **Total baseline** | **$0.90/month** | |
@@ -671,3 +671,18 @@ resume-cloud-challenge/
 ├── .gitignore
 └── .terraform.lock.hcl
 ```
+
+
+## Content freshness and failure handling (2026-12 review)
+
+- **Medium** (`infra/lambda/medium_fetcher.py`): weekly (Monday; invoke by hand after publishing to show a post sooner); canonical URLs (tracking query removed); newest first; one
+  entry per article; summaries keyed by a content hash and reused; a failed summary keeps the previous one; a fetch
+  failure, malformed XML or an empty feed leaves the last good `posts.json` (SNS alert). Writes `writing.html`.
+- **GitHub** (`infra/lambda/github_fetcher.py`): weekly; pinned repos first, then public, non-fork, non-archived
+  repos pushed in the last `RECENT_DAYS` (730); private repos are never cards and nothing is read from them (30-day
+  counts only). No AI: the "what I'm working on" paragraph is written by hand in `index.html`
+  (`#github-summary-text`); edit it there. Rate limits or failures leave the last good `repos.json`. Writes `code.html`.
+- **No-JavaScript readers and search engines** get the static page (title, profile, projects including Gyaan), plus
+  `writing.html` and `code.html` linked from the page and listed in the sitemap. Those two pages are written by the
+  Lambdas, not Terraform, so a deploy never overwrites them.
+- **Browser**: feed text is escaped and only `https://` links are clickable; errors link to the last saved page.

@@ -27,6 +27,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Lambda logic and the served HTML are tested before anything is deployed (no AWS needed)
+      - name: Tests
+        run: |
+          python3 -m pip install --quiet pytest boto3
+          python3 -m pytest -q tests
+
       - name: Configure AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@v4
         with:

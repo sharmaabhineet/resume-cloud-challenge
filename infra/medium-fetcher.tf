@@ -28,6 +28,12 @@ resource "aws_iam_role_policy" "lambda_medium_fetcher" {
         Sid      = "S3Write"
         Effect   = "Allow"
         Action   = ["s3:PutObject"]
+        Resource = ["${aws_s3_bucket.website.arn}/posts.json", "${aws_s3_bucket.website.arn}/writing.html"]
+      },
+      {
+        Sid      = "S3ReadPrevious"
+        Effect   = "Allow"
+        Action   = ["s3:GetObject"]
         Resource = "${aws_s3_bucket.website.arn}/posts.json"
       },
       {

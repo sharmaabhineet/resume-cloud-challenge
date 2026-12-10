@@ -45,6 +45,12 @@ resource "aws_iam_role_policy" "lambda_github_fetcher" {
         Sid      = "S3Write"
         Effect   = "Allow"
         Action   = ["s3:PutObject"]
+        Resource = ["${aws_s3_bucket.website.arn}/repos.json", "${aws_s3_bucket.website.arn}/code.html"]
+      },
+      {
+        Sid      = "S3ReadPrevious"
+        Effect   = "Allow"
+        Action   = ["s3:GetObject"]
         Resource = "${aws_s3_bucket.website.arn}/repos.json"
       },
       {
@@ -54,25 +60,10 @@ resource "aws_iam_role_policy" "lambda_github_fetcher" {
         Resource = aws_secretsmanager_secret.github_pat.arn
       },
       {
-        Sid    = "Bedrock"
-        Effect = "Allow"
-        Action = ["bedrock:InvokeModel"]
-        Resource = [
-          "arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku*",
-          "arn:aws:bedrock:*:*:inference-profile/us.anthropic.claude-haiku*",
-        ]
-      },
-      {
         Sid      = "SNS"
         Effect   = "Allow"
         Action   = ["sns:Publish"]
         Resource = aws_sns_topic.chat_alerts.arn
-      },
-      {
-        Sid      = "BedrockMarketplace"
-        Effect   = "Allow"
-        Action   = ["aws-marketplace:ViewSubscriptions", "aws-marketplace:Subscribe"]
-        Resource = "*"
       },
       {
         Sid    = "Logs"
@@ -108,7 +99,6 @@ resource "aws_lambda_function" "github_fetcher" {
       GITHUB_PAT_SECRET_ARN = aws_secretsmanager_secret.github_pat.arn
       GITHUB_USER           = "sharmaabhineet"
       MAX_REPOS             = "6"
-      BEDROCK_MODEL         = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
       SNS_TOPIC_ARN         = aws_sns_topic.chat_alerts.arn
     }
   }

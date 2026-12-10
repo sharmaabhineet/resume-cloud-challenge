@@ -1,0 +1,11 @@
+/* writing.html and code.html: plain pages written by the fetcher Lambdas for search engines and no-JS readers */
+:root { --ink: #0f172a; --muted: #64748b; --accent: #6366f1; --bg: #ffffff; }
+@media (prefers-color-scheme: dark) { :root { --ink: #e2e8f0; --muted: #94a3b8; --accent: #a5b4fc; --bg: #0b1120; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+a { color: var(--accent); }
+h1 { font-size: 2rem; margin: .5rem 0; }
+h2 { font-size: 1.15rem; margin: 0 0 .25rem; }
+ol, ul { list-style: none; padding: 0; }
+li { padding: 16px 0; border-bottom: 1px solid rgba(127, 127, 127, .2); }
+.meta { color: var(--muted); font-size: .875rem; margin: 0 0 .25rem; }
