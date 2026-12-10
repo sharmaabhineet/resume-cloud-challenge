@@ -3,11 +3,23 @@
   <!-- Homepage -->
   <url>
     <loc>https://portfolio.sharmaabhineet.com/</loc>
-    <lastmod>2026-05-25</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
   
+  <!-- Writing and code: plain pages refreshed daily by the fetcher Lambdas -->
+  <url>
+    <loc>https://portfolio.sharmaabhineet.com/writing.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://portfolio.sharmaabhineet.com/code.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
   <!-- Projects -->
   <url>
     <loc>https://portfolio.sharmaabhineet.com/projects/trading-agent.html</loc>

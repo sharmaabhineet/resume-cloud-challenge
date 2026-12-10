@@ -54,7 +54,8 @@
     ],
     "sameAs": [
       "https://www.linkedin.com/in/sharmaabhineet/",
-      "https://github.com/sharmaabhineet"
+      "https://github.com/sharmaabhineet",
+      "https://medium.com/@sharmaabhineet"
     ],
     "description": "Staff Software Engineer with 15+ years in backend engineering, distributed systems and ad tech, writing about AI-native software architecture.",
     "address": {
@@ -796,7 +797,7 @@
       <div id="posts-grid" class="row g-3">
         <!-- Populated by posts.json -->
         <div class="col-12 text-center py-4" id="posts-loading">
-          <span style="color:var(--text-muted); font-size:.875rem;">Loading posts&hellip;</span>
+          <span style="color:var(--text-muted); font-size:.875rem;">Loading posts&hellip; <a href="writing.html">All articles</a></span>
         </div>
       </div>
       <a href="https://medium.com/@sharmaabhineet" target="_blank" rel="noopener" class="writing-cta">
@@ -940,7 +941,7 @@
       <!-- Repo cards -->
       <div id="repos-grid" class="row g-3">
         <div class="col-12 text-center py-4" id="repos-loading">
-          <span style="color:var(--text-muted); font-size:.875rem;">Loading repositories&hellip;</span>
+          <span style="color:var(--text-muted); font-size:.875rem;">Loading repositories&hellip; <a href="code.html">All public repositories</a></span>
         </div>
       </div>
 
@@ -1094,6 +1095,14 @@
     document.getElementById('currentRoleExp').textContent = durationStr('2019-11-01');
     document.getElementById('footerYear').textContent = new Date().getFullYear();
 
+    // Text from Medium and GitHub is data: escape it before it goes into the page.
+    function esc(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    function safeUrl(u) { return /^https:\/\//.test(u || '') ? esc(u) : '#'; }
+
     // ---- Medium posts ----
     fetch('/posts.json')
       .then(function(r) { return r.ok ? r.json() : Promise.reject(); })
@@ -1132,28 +1141,28 @@
             '<span class="writing-summary-label">Mostly writes about</span>' +
             (topTags.length
               ? topTags.map(function(item) {
-                  return '<span class="post-tag">' + item.tag + ' <span class="tag-count">' + item.count + '</span></span>';
+                  return '<span class="post-tag">' + esc(item.tag) + ' <span class="tag-count">' + esc(item.count) + '</span></span>';
                 }).join('')
               : '<span style="color:var(--text-muted);">Tags unavailable</span>') +
           '</div>';
         summaryEl.hidden = false;
         grid.innerHTML = data.posts.map(function(p) {
           var tags = (p.tags || []).map(function(t) {
-            return '<span class="post-tag">' + t + '</span>';
+            return '<span class="post-tag">' + esc(t) + '</span>';
           }).join('');
           var aiCredit = generatedOn
             ? 'Summary by Claude Haiku &middot; AWS Bedrock &middot; Generated ' + generatedOn
             : 'Summary by Claude Haiku &middot; AWS Bedrock';
           var summary = p.summary
-            ? '<p class="post-summary">' + p.summary + '</p>' +
+            ? '<p class="post-summary">' + esc(p.summary) + '</p>' +
               '<div class="post-ai-credit"><i class="fas fa-robot"></i> ' + aiCredit + '</div>'
             : '';
           return '<div class="col-md-6 col-lg-4" data-aos="fade-up">' +
             '<div class="post-card">' +
-              '<a href="' + p.url + '" target="_blank" rel="noopener" class="post-title">' + p.title + '</a>' +
+              '<a href="' + safeUrl(p.url) + '" target="_blank" rel="noopener" class="post-title">' + esc(p.title) + '</a>' +
               '<div class="post-meta">' +
-                '<span><i class="fas fa-calendar-alt"></i> ' + p.published + '</span>' +
-                '<span><i class="fas fa-clock"></i> ' + p.reading_time + ' min read</span>' +
+                '<span><i class="fas fa-calendar-alt"></i> ' + esc(p.published) + '</span>' +
+                '<span><i class="fas fa-clock"></i> ' + esc(p.reading_time) + ' min read</span>' +
               '</div>' +
               summary +
               '<div class="post-tags">' + tags + '</div>' +
@@ -1164,7 +1173,7 @@
       })
       .catch(function() {
         document.getElementById('posts-loading').innerHTML =
-          '<p style="color:var(--text-muted);font-size:.875rem;">Posts coming soon.</p>';
+          '<p style="color:var(--text-muted);font-size:.875rem;">Posts are unavailable right now. <a href="writing.html">See the last saved list</a>.</p>';
       });
 
     // ---- Visitor counter ----
@@ -1236,23 +1245,23 @@
         }
         grid.innerHTML = data.repos.map(function(r) {
           var lang = r.language
-            ? '<span class="repo-lang"><span class="repo-lang-dot"></span>' + r.language + '</span>'
+            ? '<span class="repo-lang"><span class="repo-lang-dot"></span>' + esc(r.language) + '</span>'
             : '';
           var stars = r.stars > 0
-            ? '<span><i class="fas fa-star"></i> ' + r.stars + '</span>'
+            ? '<span><i class="fas fa-star"></i> ' + esc(r.stars) + '</span>'
             : '';
           var lock = r.private
             ? '<i class="fas fa-lock repo-private" title="Private"></i> '
             : '';
           var topics = (r.topics || []).slice(0, 3).map(function(t) {
-            return '<span class="post-tag">' + t + '</span>';
+            return '<span class="post-tag">' + esc(t) + '</span>';
           }).join('');
           return '<div class="col-md-6 col-lg-4" data-aos="fade-up">' +
             '<div class="repo-card">' +
               '<div class="repo-name">' + lock +
-                '<a href="' + r.url + '" target="_blank" rel="noopener">' + r.name + '</a>' +
+                '<a href="' + safeUrl(r.url) + '" target="_blank" rel="noopener">' + esc(r.name) + '</a>' +
               '</div>' +
-              '<p class="repo-desc">' + (r.description || '') + '</p>' +
+              '<p class="repo-desc">' + esc(r.description) + '</p>' +
               '<div class="repo-meta">' + lang + stars + '</div>' +
               '<div class="post-tags mt-2">' + topics + '</div>' +
             '</div>' +
@@ -1262,7 +1271,7 @@
       })
       .catch(function() {
         document.getElementById('repos-loading').innerHTML =
-          '<p style="color:var(--text-muted);font-size:.875rem;">Repositories coming soon.</p>';
+          '<p style="color:var(--text-muted);font-size:.875rem;">Repositories are unavailable right now. <a href="code.html">See the last saved list</a>.</p>';
       });
 
     // ---- Contact form ----

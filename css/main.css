@@ -628,7 +628,9 @@ body {
 .public-badge {
   border-color: rgba(34,197,94,.35);
   background: rgba(34,197,94,.10);
+  color: #166534;
 }
+[data-theme="dark"] .public-badge { color: #86efac; }
 
 
 .project-title {
