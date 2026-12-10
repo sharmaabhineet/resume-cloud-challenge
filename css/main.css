@@ -175,6 +175,23 @@ body {
 }
 .btn-ghost:hover { border-color: rgba(255,255,255,.65); color: #fff; transform: translateY(-1px); }
 
+/* secondary action on light cards (the ghost button is for the dark hero) */
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  padding: .6rem 1.5rem;
+  border-radius: 50px;
+  font-size: .9rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background .2s, transform .15s;
+}
+.btn-outline:hover { background: var(--accent); color: #fff; transform: translateY(-1px); }
+
 .hero-social { display: flex; gap: .75rem; margin-top: 1.75rem; }
 .hero-social a {
   width: 36px; height: 36px;
@@ -607,6 +624,12 @@ body {
   font-weight: 500;
   white-space: nowrap;
 }
+
+.public-badge {
+  border-color: rgba(34,197,94,.35);
+  background: rgba(34,197,94,.10);
+}
+
 
 .project-title {
   font-family: 'Poppins', sans-serif;
