@@ -136,13 +136,15 @@
     </div>
   </nav>
 
+  <main id="main">
+
   <!-- ===== Hero ===== -->
   <section class="hero d-print-none" aria-label="Introduction">
     <div class="container">
       <div class="row align-items-center g-5">
 
         <!-- Text -->
-        <div class="col-lg-7" data-aos="fade-right">
+        <div class="col-lg-7">
           <p class="hero-eyebrow">Staff Software Engineer &mdash; Backend, Distributed Systems &amp; Cloud</p>
           <h1 class="hero-name">Abhineet Sharma</h1>
           <p class="hero-tagline">
@@ -178,11 +180,16 @@
         </div>
 
         <!-- Photo -->
-        <div class="col-lg-5 text-center" data-aos="fade-left" data-aos-delay="150">
-          <img src="images/Avatar.jpg"
-               alt="Abhineet Sharma"
-               class="hero-photo"
-               width="210" height="210" />
+        <div class="col-lg-5 text-center">
+          <!-- the largest thing on a phone's first screen: no fade-in, sized for 2x screens, loaded first -->
+          <picture>
+            <source srcset="images/avatar-420.webp" type="image/webp" />
+            <img src="images/Avatar.jpg"
+                 alt="Abhineet Sharma"
+                 class="hero-photo"
+                 width="210" height="210"
+                 fetchpriority="high" />
+          </picture>
         </div>
 
       </div>
@@ -1002,6 +1009,8 @@
       </div>
     </div>
   </section>
+
+  </main>
 
   <!-- ===== Footer ===== -->
   <footer class="d-print-none" aria-label="Footer">
