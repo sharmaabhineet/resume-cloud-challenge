@@ -30,5 +30,5 @@ output "route53_zone_id" {
 
 output "visitor_counter_api_url" {
   description = "Visitor counter API endpoint"
-  value       = "${aws_apigatewayv2_stage.visitor_counter.invoke_url}/count"
+  value       = "${trimsuffix(aws_apigatewayv2_stage.visitor_counter.invoke_url, "/")}/count"
 }
