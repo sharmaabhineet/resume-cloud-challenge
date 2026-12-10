@@ -28,6 +28,12 @@ resource "aws_iam_role_policy" "lambda_medium_fetcher" {
         Sid      = "S3Write"
         Effect   = "Allow"
         Action   = ["s3:PutObject"]
+        Resource = ["${aws_s3_bucket.website.arn}/posts.json", "${aws_s3_bucket.website.arn}/writing.html"]
+      },
+      {
+        Sid      = "S3ReadPrevious"
+        Effect   = "Allow"
+        Action   = ["s3:GetObject"]
         Resource = "${aws_s3_bucket.website.arn}/posts.json"
       },
       {
@@ -92,11 +98,12 @@ resource "aws_lambda_function" "medium_fetcher" {
   depends_on = [aws_cloudwatch_log_group.medium_fetcher]
 }
 
-# EventBridge — every Monday at 09:00 UTC
+# EventBridge — daily at 09:00 UTC (the resource keeps its old "weekly" name so it isn't replaced). Daily is cheap:
+# one RSS fetch, and Bedrock only runs for new or edited posts.
 resource "aws_cloudwatch_event_rule" "medium_fetcher_weekly" {
   name                = "resume-medium-fetcher-weekly"
-  description         = "Fetch latest Medium posts weekly"
-  schedule_expression = "cron(0 9 ? * MON *)"
+  description         = "Fetch latest Medium posts daily"
+  schedule_expression = "cron(0 9 * * ? *)"
 }
 
 resource "aws_cloudwatch_event_target" "medium_fetcher" {
