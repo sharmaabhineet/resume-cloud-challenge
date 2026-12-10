@@ -204,6 +204,7 @@
       "Action": [
         "iam:CreateRole",
         "iam:DeleteRole",
+        "iam:ListInstanceProfilesForRole",
         "iam:GetRole",
         "iam:AttachRolePolicy",
         "iam:DetachRolePolicy",
