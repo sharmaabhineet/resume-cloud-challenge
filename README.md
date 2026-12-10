@@ -9,8 +9,8 @@ Personal portfolio website built as part of the [Cloud Resume Challenge](https:/
 - **Static site** hosted on S3, served via CloudFront with HTTPS and custom domain
 - **Visitor counter** — serverless hit counter (Lambda + API Gateway + DynamoDB)
 - **Contact form** — spam-protected email delivery via SES
-- **Medium blog fetcher** — weekly Lambda pulls latest posts with AI-generated summaries (Bedrock)
-- **GitHub repo fetcher** — weekly Lambda pulls pinned repos with AI activity summary (Bedrock)
+- **Medium blog fetcher** — daily Lambda pulls the latest posts, adds AI summaries (Bedrock, only for new or edited posts) and writes `posts.json` + a crawlable `writing.html`
+- **GitHub repo fetcher** — daily Lambda shows pinned + recently active public repos with an AI work summary (Bedrock) and writes `repos.json` + a crawlable `code.html`
 - **301 redirect** — `resume.sharmaabhineet.com` → `portfolio.sharmaabhineet.com` via CloudFront Function
 - **CI/CD** — GitHub Actions deploys on every push to `master` (OIDC, Terraform apply, cache invalidation)
 - **Security scanning** — Checkov runs on every deploy with documented skip justifications
@@ -25,10 +25,10 @@ Personal portfolio website built as part of the [Cloud Resume Challenge](https:/
 | API | AWS API Gateway (HTTP API v2) |
 | Database | AWS DynamoDB |
 | Email | AWS SES |
-| AI Summaries | AWS Bedrock (Claude 3 Haiku) |
+| AI Summaries | AWS Bedrock (Claude Haiku 4.5) |
 | Secrets | AWS Secrets Manager |
 | Scheduling | AWS EventBridge cron |
-| IaC | Terraform (local state) |
+| IaC | Terraform (S3 state backend) |
 | CI/CD | GitHub Actions (OIDC) |
 | IAM | AWS IAM Identity Center (SSO) |
 
@@ -43,10 +43,18 @@ resume.sharmaabhineet.com          portfolio.sharmaabhineet.com
                               (static)    │   GET  /count  → Lambda → DynamoDB
                                           └── POST /contact → Lambda → SES
 
-EventBridge (weekly)
+EventBridge (daily)
   ├── medium_fetcher  → Medium RSS → Bedrock → posts.json → S3
   └── github_fetcher  → GitHub API → Bedrock → repos.json → S3
 ```
+
+## Tests
+
+`python -m pytest -q tests` (needs `pytest` and `boto3`; no AWS or network): the two fetcher Lambdas (ordering,
+duplicates, malformed and empty feeds, upstream failures, rate limits, summary reuse and fallback, private-repo
+filtering) and static checks of the served HTML. They run in the deploy workflow before Terraform.
+`tools/site_states_check.py` checks the page's loading/success/empty/error states, the no-JavaScript view and phone
+width in a browser (Playwright), with `posts.json`/`repos.json` stubbed.
 
 ## Documentation
 
