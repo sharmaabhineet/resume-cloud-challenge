@@ -6,11 +6,11 @@
 /* ------ Design Tokens ------ */
 :root {
   --primary:      #0f172a;
-  --accent:       #6366f1;
+  --accent:       #4f46e5;  /* was #6366f1: AA contrast (4.5:1) for purple text on light tints */
   --accent-light: #818cf8;
   --accent-pale:  #eef2ff;
   --text:         #1e293b;
-  --text-muted:   #64748b;
+  --text-muted:   #5b6474;  /* was #64748b: AA contrast on tinted cards */
   --bg:           #f1f5f9;
   --white:        #ffffff;
   --border:       #e2e8f0;
@@ -768,7 +768,7 @@ footer {
   transition: background .2s, color .2s, border-color .2s;
 }
 .footer-social a:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
-.footer-copy { font-size: .78rem; color: rgba(255,255,255,.28); }
+.footer-copy { font-size: .78rem; color: rgba(255,255,255,.6); }
 .footer-copy .credit { color: var(--accent-light); }
 
 /* ------ Writing / Blog Cards ------ */
@@ -1229,7 +1229,7 @@ footer {
 }
 [data-theme="dark"] .footer-name { color: #fff; }
 [data-theme="dark"] .footer-social a { color: rgba(255,255,255,.65); }
-[data-theme="dark"] .footer-copy { color: rgba(255,255,255,.35); }
+[data-theme="dark"] .footer-copy { color: rgba(255,255,255,.6); }
 
 /* ------ GitHub Repos ------ */
 .github-summary-card {
@@ -1580,3 +1580,19 @@ textarea.contact-input { resize: vertical; min-height: 120px; }
     --bs-gutter-x: 1.5rem;
   }
 }
+
+
+/* ------ Contrast (WCAG AA 4.5:1), 2026-12 PageSpeed review ------ */
+/* plain links inside content use the brand colour instead of the browser/w3 blue */
+main a:not([class]) { color: var(--accent); }
+[data-theme="dark"] main a:not([class]) { color: var(--accent-light); }
+/* dark mode: white text needs a deeper purple behind it; purple text on dark tints needs the lighter purple */
+[data-theme="dark"] .btn-accent,
+[data-theme="dark"] .nav-cta,
+[data-theme="dark"] #contactSubmit { background: #4f46e5 !important; }
+[data-theme="dark"] .btn-accent:hover,
+[data-theme="dark"] .nav-cta:hover,
+[data-theme="dark"] #contactSubmit:hover { background: #6366f1 !important; }
+[data-theme="dark"] .chip.featured,
+[data-theme="dark"] .now-pill { color: var(--accent-light); }
+[data-theme="dark"] code { color: #f9a8d4; }

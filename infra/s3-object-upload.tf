@@ -3,12 +3,13 @@ locals {
 }
 
 resource "aws_s3_object" "css" {
-  for_each     = fileset("${local.website_src}/css/", "**/*.css")
-  bucket       = aws_s3_bucket.website.bucket
-  key          = "css/${each.value}"
-  source       = "${local.website_src}/css/${each.value}"
-  content_type = "text/css"
-  etag         = filemd5("${local.website_src}/css/${each.value}")
+  for_each      = fileset("${local.website_src}/css/", "**/*.css")
+  bucket        = aws_s3_bucket.website.bucket
+  key           = "css/${each.value}"
+  source        = "${local.website_src}/css/${each.value}"
+  content_type  = "text/css"
+  etag          = filemd5("${local.website_src}/css/${each.value}")
+  cache_control = "public, max-age=86400"
 }
 
 resource "aws_s3_object" "css_map" {
@@ -21,12 +22,13 @@ resource "aws_s3_object" "css_map" {
 }
 
 resource "aws_s3_object" "js" {
-  for_each     = { for f in fileset("${local.website_src}/scripts/", "**/*.js") : f => f if f != "config.js" }
-  bucket       = aws_s3_bucket.website.bucket
-  key          = "scripts/${each.value}"
-  source       = "${local.website_src}/scripts/${each.value}"
-  content_type = "text/javascript"
-  etag         = filemd5("${local.website_src}/scripts/${each.value}")
+  for_each      = { for f in fileset("${local.website_src}/scripts/", "**/*.js") : f => f if f != "config.js" }
+  bucket        = aws_s3_bucket.website.bucket
+  key           = "scripts/${each.value}"
+  source        = "${local.website_src}/scripts/${each.value}"
+  content_type  = "text/javascript"
+  etag          = filemd5("${local.website_src}/scripts/${each.value}")
+  cache_control = "public, max-age=86400"
 }
 
 resource "aws_s3_object" "js_map" {
@@ -39,39 +41,43 @@ resource "aws_s3_object" "js_map" {
 }
 
 resource "aws_s3_object" "fonts_eot" {
-  for_each     = fileset("${local.website_src}/css/", "**/*.eot")
-  bucket       = aws_s3_bucket.website.bucket
-  key          = "css/${each.value}"
-  source       = "${local.website_src}/css/${each.value}"
-  content_type = "application/vnd.ms-fontobject"
-  etag         = filemd5("${local.website_src}/css/${each.value}")
+  for_each      = fileset("${local.website_src}/css/", "**/*.eot")
+  bucket        = aws_s3_bucket.website.bucket
+  key           = "css/${each.value}"
+  source        = "${local.website_src}/css/${each.value}"
+  content_type  = "application/vnd.ms-fontobject"
+  etag          = filemd5("${local.website_src}/css/${each.value}")
+  cache_control = "public, max-age=2592000"
 }
 
 resource "aws_s3_object" "fonts_woff" {
-  for_each     = fileset("${local.website_src}/css/", "**/*.woff")
-  bucket       = aws_s3_bucket.website.bucket
-  key          = "css/${each.value}"
-  source       = "${local.website_src}/css/${each.value}"
-  content_type = "font/woff"
-  etag         = filemd5("${local.website_src}/css/${each.value}")
+  for_each      = fileset("${local.website_src}/css/", "**/*.woff")
+  bucket        = aws_s3_bucket.website.bucket
+  key           = "css/${each.value}"
+  source        = "${local.website_src}/css/${each.value}"
+  content_type  = "font/woff"
+  etag          = filemd5("${local.website_src}/css/${each.value}")
+  cache_control = "public, max-age=2592000"
 }
 
 resource "aws_s3_object" "fonts_woff2" {
-  for_each     = fileset("${local.website_src}/css/", "**/*.woff2")
-  bucket       = aws_s3_bucket.website.bucket
-  key          = "css/${each.value}"
-  source       = "${local.website_src}/css/${each.value}"
-  content_type = "font/woff2"
-  etag         = filemd5("${local.website_src}/css/${each.value}")
+  for_each      = fileset("${local.website_src}/css/", "**/*.woff2")
+  bucket        = aws_s3_bucket.website.bucket
+  key           = "css/${each.value}"
+  source        = "${local.website_src}/css/${each.value}"
+  content_type  = "font/woff2"
+  etag          = filemd5("${local.website_src}/css/${each.value}")
+  cache_control = "public, max-age=2592000"
 }
 
 resource "aws_s3_object" "fonts_svg" {
-  for_each     = fileset("${local.website_src}/css/", "**/*.svg")
-  bucket       = aws_s3_bucket.website.bucket
-  key          = "css/${each.value}"
-  source       = "${local.website_src}/css/${each.value}"
-  content_type = "image/svg+xml"
-  etag         = filemd5("${local.website_src}/css/${each.value}")
+  for_each      = fileset("${local.website_src}/css/", "**/*.svg")
+  bucket        = aws_s3_bucket.website.bucket
+  key           = "css/${each.value}"
+  source        = "${local.website_src}/css/${each.value}"
+  content_type  = "image/svg+xml"
+  etag          = filemd5("${local.website_src}/css/${each.value}")
+  cache_control = "public, max-age=2592000"
 }
 
 resource "aws_s3_object" "html" {
@@ -92,21 +98,33 @@ resource "aws_s3_object" "projects_html" {
 }
 
 resource "aws_s3_object" "images_png" {
-  for_each     = fileset("${local.website_src}/images/", "**/*.png")
-  bucket       = aws_s3_bucket.website.bucket
-  key          = "images/${each.value}"
-  source       = "${local.website_src}/images/${each.value}"
-  content_type = "image/png"
-  etag         = filemd5("${local.website_src}/images/${each.value}")
+  for_each      = fileset("${local.website_src}/images/", "**/*.png")
+  bucket        = aws_s3_bucket.website.bucket
+  key           = "images/${each.value}"
+  source        = "${local.website_src}/images/${each.value}"
+  content_type  = "image/png"
+  etag          = filemd5("${local.website_src}/images/${each.value}")
+  cache_control = "public, max-age=2592000"
 }
 
 resource "aws_s3_object" "images_jpg" {
-  for_each     = fileset("${local.website_src}/images/", "**/*.{jpg,jpeg}")
-  bucket       = aws_s3_bucket.website.bucket
-  key          = "images/${each.value}"
-  source       = "${local.website_src}/images/${each.value}"
-  content_type = "image/jpeg"
-  etag         = filemd5("${local.website_src}/images/${each.value}")
+  for_each      = fileset("${local.website_src}/images/", "**/*.{jpg,jpeg}")
+  bucket        = aws_s3_bucket.website.bucket
+  key           = "images/${each.value}"
+  source        = "${local.website_src}/images/${each.value}"
+  content_type  = "image/jpeg"
+  etag          = filemd5("${local.website_src}/images/${each.value}")
+  cache_control = "public, max-age=2592000"
+}
+
+resource "aws_s3_object" "images_webp" {
+  for_each      = fileset("${local.website_src}/images/", "**/*.webp")
+  bucket        = aws_s3_bucket.website.bucket
+  key           = "images/${each.value}"
+  source        = "${local.website_src}/images/${each.value}"
+  content_type  = "image/webp"
+  etag          = filemd5("${local.website_src}/images/${each.value}")
+  cache_control = "public, max-age=2592000"
 }
 
 resource "aws_s3_object" "favicon" {
