@@ -1,0 +1,5 @@
+[
+  "DRAFT, owner to approve before deploy: an LLM-assisted trading research and paper-trading platform with prompt evaluation harnesses, backtests held to strict validation and holdout rules, and event-driven order execution",
+  "DRAFT, owner to approve before deploy: a local-first personal finance app (FastAPI, React, SQLite) with bank sync, categorization and conservative cash-flow forecasting",
+  "DRAFT, owner to approve before deploy: a document question-answering platform built without RAG frameworks, with hybrid retrieval and reproducible experiments"
+]

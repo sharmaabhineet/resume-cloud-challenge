@@ -45,6 +45,12 @@ resource "aws_iam_role_policy" "lambda_github_fetcher" {
         Sid      = "S3Write"
         Effect   = "Allow"
         Action   = ["s3:PutObject"]
+        Resource = ["${aws_s3_bucket.website.arn}/repos.json", "${aws_s3_bucket.website.arn}/code.html"]
+      },
+      {
+        Sid      = "S3ReadPrevious"
+        Effect   = "Allow"
+        Action   = ["s3:GetObject"]
         Resource = "${aws_s3_bucket.website.arn}/repos.json"
       },
       {
@@ -110,17 +116,19 @@ resource "aws_lambda_function" "github_fetcher" {
       MAX_REPOS             = "6"
       BEDROCK_MODEL         = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
       SNS_TOPIC_ARN         = aws_sns_topic.chat_alerts.arn
+      # owner-written, public-safe one-liners about private work; the only private information the summary sees
+      PRIVATE_WORK = jsonencode(jsondecode(file("${path.module}/private-work.json")))
     }
   }
 
   depends_on = [aws_cloudwatch_log_group.github_fetcher]
 }
 
-# EventBridge — every Monday at 09:30 UTC (30 min after medium fetcher)
+# EventBridge — daily at 09:30 UTC (30 min after the Medium fetcher; resource name kept so it isn't replaced)
 resource "aws_cloudwatch_event_rule" "github_fetcher_weekly" {
   name                = "resume-github-fetcher-weekly"
-  description         = "Fetch GitHub repos and activity weekly"
-  schedule_expression = "cron(30 9 ? * MON *)"
+  description         = "Fetch GitHub repos and activity daily"
+  schedule_expression = "cron(30 9 * * ? *)"
 }
 
 resource "aws_cloudwatch_event_target" "github_fetcher" {
