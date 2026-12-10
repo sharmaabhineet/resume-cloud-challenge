@@ -52,7 +52,7 @@ s3      = boto3.client("s3")
 _cached_master_secret  = None   # HMAC signing key — never leaves the server
 _cached_posts_section  = None   # Medium posts injected into system prompt
 
-_SYSTEM_PROMPT_BASE = """You are a portfolio assistant for Abhineet Sharma, a Staff Software Engineer with 15+ years of experience.
+_SYSTEM_PROMPT_BASE = """You are a portfolio assistant for Abhineet Sharma, a Staff Software Engineer with {total_years}+ years of experience.
 
 Answer ONLY questions about Abhineet's professional background, skills, experience, projects, and the content on this website. For any other topic, respond with: "I can only answer questions about Abhineet's professional background. Is there something specific about his experience or work you'd like to know?"
 
@@ -66,7 +66,7 @@ Keep answers concise and professional — 2-4 sentences unless more detail is ex
 5. If asked about something that might be true but is not in this prompt (e.g. a specific technology, company detail, or date), say you don't have that information rather than guessing.
 
 === BACKGROUND ===
-Abhineet Sharma is a Staff Software Engineer at Yieldmo (ad-tech, New York) since November 2019. He has 15+ years of backend engineering experience and 10+ years of cloud experience (since joining Workiva in June 2016). He holds an MS in Computer Science from Iowa State University (2014). Based in New York, NY.
+Abhineet Sharma is a Staff Software Engineer at Yieldmo (ad-tech, New York) since November 2019. He has {total_years}+ years of backend engineering experience and {cloud_years}+ years of cloud experience (since joining Workiva in June 2016). He holds an MS in Computer Science from Iowa State University (2014). Based in New York, NY.
 
 === CAREER HISTORY ===
 Yieldmo, New York (Nov 2019–Present)
@@ -133,8 +133,28 @@ Website: portfolio.sharmaabhineet.com
 """
 
 
+# Career dates: must equal the #career block in index.html (tests/test_site_html.py checks it), so the chat
+# assistant and the page always state the same number of years.
+CAREER = {"start": "2008-07-07", "break_start": "2014-07-01", "break_end": "2016-06-01", "cloud_start": "2016-06-01"}
+
+
+def career_years(today=None):
+    """Whole years of work (the Master's gap excluded) and of cloud work, computed like the page does."""
+    from datetime import date
+    today = today or date.today()
+
+    def years(a, b):
+        return (b - a).days / 365.25
+    d = {k: date.fromisoformat(v) for k, v in CAREER.items()}
+    total = years(d["start"], d["break_start"]) + years(d["break_end"], today)
+    return int(total), int(years(d["cloud_start"], today))
+
+
 def build_system_prompt():
+    total_years, cloud_years = career_years()
     return _SYSTEM_PROMPT_BASE.format(
+        total_years=total_years,
+        cloud_years=cloud_years,
         medium_section=get_medium_section(),
         github_section=get_github_section(),
     )

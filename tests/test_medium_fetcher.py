@@ -111,3 +111,12 @@ def test_deploy_run_reports_failure_instead_of_failing_the_deploy():
         raise OSError("timed out")
     r = mf.handler({"source": "deploy"}, None, s3=s3, invoke=counting()[0], fetch=down)
     assert r["statusCode"] == 502 and r["kept_previous"] is True and s3.puts == []
+
+
+def test_summary_markdown_is_cleaned_even_when_reused():
+    assert mf.clean_summary("# Summary\n\nAI-native systems are **defined** by architecture.") == \
+        "AI-native systems are defined by architecture."
+    reused, calls = mf.build_payload(mf.parse_feed(feed(A)), {"posts": [{
+        "url": "https://medium.com/@sharmaabhineet/living-8d37", "summary": "## Summary\nKept, now clean.",
+        "content_hash": mf.parse_feed(feed(A))[0]["content_hash"]}]}, 6, counting()[0])
+    assert calls == 0 and reused["posts"][0]["summary"] == "Kept, now clean."
