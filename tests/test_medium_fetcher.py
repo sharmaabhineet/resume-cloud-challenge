@@ -102,3 +102,12 @@ def test_handler_writes_posts_and_crawlable_page():
     assert A["t"] in page and "https://medium.com/@sharmaabhineet/living-8d37" in page
     assert "S &lt;b&gt;x&lt;/b&gt;" in page and "<b>x</b>" not in page  # escaped
     assert '<link rel="canonical" href="https://portfolio.sharmaabhineet.com/writing.html">' in page
+
+
+def test_deploy_run_reports_failure_instead_of_failing_the_deploy():
+    s3 = FakeS3({"posts.json": {"posts": [{"title": "old", "url": "u"}]}})
+
+    def down():
+        raise OSError("timed out")
+    r = mf.handler({"source": "deploy"}, None, s3=s3, invoke=counting()[0], fetch=down)
+    assert r["statusCode"] == 502 and r["kept_previous"] is True and s3.puts == []

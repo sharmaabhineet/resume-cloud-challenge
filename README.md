@@ -9,8 +9,8 @@ Personal portfolio website built as part of the [Cloud Resume Challenge](https:/
 - **Static site** hosted on S3, served via CloudFront with HTTPS and custom domain
 - **Visitor counter** — serverless hit counter (Lambda + API Gateway + DynamoDB)
 - **Contact form** — spam-protected email delivery via SES
-- **Medium blog fetcher** — weekly Lambda pulls the latest posts, adds AI summaries (Bedrock, only for new or edited posts) and writes `posts.json` + a crawlable `writing.html`
-- **GitHub repo fetcher** — weekly Lambda shows pinned + recently active public repos and 30-day activity counts (no AI; the work summary is hand-written in `index.html`) and writes `repos.json` + a crawlable `code.html`
+- **GitHub section** — hand-written in `index.html` (summary paragraph and repo cards; no fetcher)
+- **Medium blog fetcher** — weekly Lambda (and on every `terraform apply`) pulls the latest posts, adds AI summaries (Bedrock, only for new or edited posts) and writes `posts.json` + a crawlable `writing.html`
 - **301 redirect** — `resume.sharmaabhineet.com` → `portfolio.sharmaabhineet.com` via CloudFront Function
 - **CI/CD** — GitHub Actions deploys on every push to `master` (OIDC, Terraform apply, cache invalidation)
 - **Security scanning** — Checkov runs on every deploy with documented skip justifications
@@ -45,16 +45,15 @@ resume.sharmaabhineet.com          portfolio.sharmaabhineet.com
 
 EventBridge (weekly)
   ├── medium_fetcher  → Medium RSS → Bedrock → posts.json → S3
-  └── github_fetcher  → GitHub API → Bedrock → repos.json → S3
 ```
 
 ## Tests
 
-`python -m pytest -q tests` (needs `pytest` and `boto3`; no AWS or network): the two fetcher Lambdas (ordering,
-duplicates, malformed and empty feeds, upstream failures, rate limits, summary reuse and fallback, private-repo
-filtering) and static checks of the served HTML. They run in the deploy workflow before Terraform.
+`python -m pytest -q tests` (needs `pytest` and `boto3`; no AWS or network): the Medium fetcher (ordering,
+duplicates, malformed and empty feeds, upstream failures, summary reuse and fallback, deploy-time runs) and static
+checks of the served HTML. They run in the deploy workflow before Terraform.
 `tools/site_states_check.py` checks the page's loading/success/empty/error states, the no-JavaScript view and phone
-width in a browser (Playwright), with `posts.json`/`repos.json` stubbed.
+width in a browser (Playwright), with `posts.json` stubbed.
 
 ## Documentation
 

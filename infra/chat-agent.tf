@@ -99,7 +99,6 @@ resource "aws_iam_role_policy" "lambda_chat_agent" {
         Action = ["s3:GetObject"]
         Resource = [
           "${aws_s3_bucket.website.arn}/posts.json",
-          "${aws_s3_bucket.website.arn}/repos.json",
         ]
       },
       {
