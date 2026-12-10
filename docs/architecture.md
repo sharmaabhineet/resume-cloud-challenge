@@ -32,8 +32,8 @@ A fully cloud-hosted portfolio website that demonstrates real-world AWS skills:
 - Custom domain (`portfolio.sharmaabhineet.com`) via **Route53** and **ACM**; `resume.sharmaabhineet.com` 301 redirects to `portfolio.`
 - Serverless **visitor counter** (Lambda + API Gateway + DynamoDB)
 - **Contact form** with spam protection (Lambda + API Gateway + SES)
-- Daily **Medium blog post fetcher** with AI-generated summaries (Lambda + EventBridge + Bedrock)
-- Daily **GitHub repo fetcher** with AI-generated activity summaries (Lambda + EventBridge + Secrets Manager + Bedrock)
+- Weekly **Medium blog post fetcher** with AI-generated summaries (Lambda + EventBridge + Bedrock)
+- Weekly **GitHub repo fetcher** with AI-generated activity summaries (Lambda + EventBridge + Secrets Manager + Bedrock)
 - **Google Analytics** (GA4) for real-world traffic insights
 - All infrastructure managed as code with **Terraform**
 - Least-privilege IAM via **AWS IAM Identity Center** (SSO Permission Set)
@@ -240,7 +240,7 @@ Page load → fetch(COUNTER_API_URL) → API Gateway → Lambda → DynamoDB (AD
 ### Flow
 
 ```
-EventBridge (daily) → Lambda → Medium RSS feed → strip HTML → Bedrock (Claude Haiku summary)
+EventBridge (weekly) → Lambda → Medium RSS feed → strip HTML → Bedrock (Claude Haiku summary)
                                                                         ↓
                                                           posts.json written to S3
                                                                         ↓
@@ -252,7 +252,7 @@ EventBridge (daily) → Lambda → Medium RSS feed → strip HTML → Bedrock (C
 | Component | Name / Value |
 |---|---|
 | Lambda | `resume-medium-fetcher` (Python 3.12, 60s timeout) |
-| Schedule | Daily at 09:00 UTC (`cron(0 9 * * ? *)`) |
+| Schedule | Every Monday at 09:00 UTC (`cron(0 9 ? * MON *)`) |
 | Medium feed | `https://medium.com/feed/@sharmaabhineet` |
 | Max posts | `6` (configurable via `MAX_POSTS` env var) |
 | Bedrock model | `us.anthropic.claude-haiku-4-5-20251001-v1:0` |
@@ -304,7 +304,7 @@ EventBridge (daily) → Lambda → Medium RSS feed → strip HTML → Bedrock (C
 ### Flow
 
 ```
-EventBridge (daily) → Lambda → GitHub GraphQL (pinned + public repos pushed in the last 2 years)
+EventBridge (weekly) → Lambda → GitHub GraphQL (pinned + public repos pushed in the last 2 years)
                                                                               ↓
                                                            Bedrock (Claude Haiku activity summary)
                                                                               ↓
@@ -318,7 +318,7 @@ EventBridge (daily) → Lambda → GitHub GraphQL (pinned + public repos pushed 
 | Component | Name / Value |
 |---|---|
 | Lambda | `resume-github-fetcher` (Python 3.12, 60s timeout) |
-| Schedule | Daily at 09:30 UTC (`cron(30 9 * * ? *)`) |
+| Schedule | Every Monday at 09:30 UTC (`cron(30 9 ? * MON *)`) |
 | GitHub user | `sharmaabhineet` |
 | Max repos | `6` (configurable via `MAX_REPOS` env var) |
 | Repo source | Pinned repos (GraphQL) → fallback to recently pushed (REST) |
@@ -483,10 +483,10 @@ User submits form → POST /contact → API Gateway → Lambda → SES → email
 | API Gateway | $0 | $1.00/1M requests |
 | Lambda (visitor counter) | $0 | Free tier: 1M requests/month |
 | DynamoDB | $0 | Free tier: 200M requests/month |
-| Lambda (medium fetcher) | $0 | Negligible (daily runs) |
-| Lambda (github fetcher) | $0 | Negligible (daily runs) |
+| Lambda (medium fetcher) | $0 | Negligible (weekly runs) |
+| Lambda (github fetcher) | $0 | Negligible (weekly runs) |
 | Lambda (contact handler) | $0 | Negligible (on-demand) |
-| Bedrock (Claude Haiku 4.5) | $0 | well under $1/year (Medium: new posts only; GitHub: one call a day) |
+| Bedrock (Claude Haiku 4.5) | $0 | well under $1/year (Medium: new posts only; GitHub: one call a week) |
 | Secrets Manager (GitHub PAT) | **$0.40** | Per secret/month |
 | CloudWatch Logs | $0 | $0.50/GB ingested |
 | **Total baseline** | **$0.90/month** | |
@@ -675,10 +675,10 @@ resume-cloud-challenge/
 
 ## Content freshness and failure handling (2026-12 review)
 
-- **Medium** (`infra/lambda/medium_fetcher.py`): daily; canonical URLs (tracking query removed); newest first; one
+- **Medium** (`infra/lambda/medium_fetcher.py`): weekly (Monday; invoke by hand after publishing to show a post sooner); canonical URLs (tracking query removed); newest first; one
   entry per article; summaries keyed by a content hash and reused; a failed summary keeps the previous one; a fetch
   failure, malformed XML or an empty feed leaves the last good `posts.json` (SNS alert). Writes `writing.html`.
-- **GitHub** (`infra/lambda/github_fetcher.py`): daily; pinned repos first, then public, non-fork, non-archived
+- **GitHub** (`infra/lambda/github_fetcher.py`): weekly; pinned repos first, then public, non-fork, non-archived
   repos pushed in the last `RECENT_DAYS` (730); private repos are never cards and nothing is read from them. The
   work summary sees public repos and commit subjects, 30-day counts and the owner-written themes in
   `infra/private-work.json` (edit that file to change how private work is described). A failed summary keeps the

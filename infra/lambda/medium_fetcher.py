@@ -1,7 +1,7 @@
 """
 Fetches the latest posts from the Medium RSS feed, adds a one-line AI summary (AWS Bedrock, Claude Haiku) and
 writes posts.json to S3. Also writes writing.html, a plain HTML page of the same posts that search engines and
-link previews can read without running JavaScript. Triggered daily by EventBridge; can also be invoked manually.
+link previews can read without running JavaScript. Triggered weekly by EventBridge; can also be invoked manually.
 
 Reliability rules:
   * a failed or empty fetch never overwrites the last good posts.json (SNS alert instead);

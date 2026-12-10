@@ -1,5 +1,6 @@
 [
-  "DRAFT, owner to approve before deploy: an LLM-assisted trading research and paper-trading platform with prompt evaluation harnesses, backtests held to strict validation and holdout rules, and event-driven order execution",
-  "DRAFT, owner to approve before deploy: a local-first personal finance app (FastAPI, React, SQLite) with bank sync, categorization and conservative cash-flow forecasting",
-  "DRAFT, owner to approve before deploy: a document question-answering platform built without RAG frameworks, with hybrid retrieval and reproducible experiments"
+  "A multi-agent research orchestration platform: specialised AI agents plan, run and peer-review experiments under pre-registration and holdout rules, with every decision and result kept in an audit trail",
+  "An LLM-assisted trading platform that runs every market day: an evaluation harness for prompt and model changes, backtests held to strict out-of-sample validation, and event-driven order execution with broker reconciliation",
+  "A local-first personal finance app (FastAPI, React, SQLite): bank sync, automatic categorization and conservative cash-flow forecasting that warns before a bill can bounce",
+  "A document question-answering platform built without RAG frameworks: hybrid keyword and vector search with reproducible retrieval experiments"
 ]

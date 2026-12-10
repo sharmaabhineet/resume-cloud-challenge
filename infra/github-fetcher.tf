@@ -124,11 +124,11 @@ resource "aws_lambda_function" "github_fetcher" {
   depends_on = [aws_cloudwatch_log_group.github_fetcher]
 }
 
-# EventBridge — daily at 09:30 UTC (30 min after the Medium fetcher; resource name kept so it isn't replaced)
+# EventBridge — every Monday at 09:30 UTC (30 min after medium fetcher)
 resource "aws_cloudwatch_event_rule" "github_fetcher_weekly" {
   name                = "resume-github-fetcher-weekly"
-  description         = "Fetch GitHub repos and activity daily"
-  schedule_expression = "cron(30 9 * * ? *)"
+  description         = "Fetch GitHub repos and activity weekly"
+  schedule_expression = "cron(30 9 ? * MON *)"
 }
 
 resource "aws_cloudwatch_event_target" "github_fetcher" {

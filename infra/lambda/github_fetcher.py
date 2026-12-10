@@ -181,10 +181,11 @@ def summary_prompt(repos, activity, commit_messages, private_work=PRIVATE_WORK):
         f"{activity.get('private_contributions_30d', 0)} of them in private repositories.</activity_last_30_days>\n"
         f"<recent_public_commits>\n{commits}\n</recent_public_commits>\n"
         "</data>\n\n"
-        "Write 2-3 sentences (max 60 words), third person, not starting with the person's name. Describe the kinds "
-        "of systems and technical areas being worked on, using the public repositories and commits and the private "
-        "themes. Present private work only as the themes describe it; never invent project names, employers, "
-        "numbers or features, and say nothing about anything planned as if it were built."
+        "Write 2-3 sentences (max 60 words), third person, not starting with the person's name, for someone "
+        "evaluating this engineer (a recruiter or hiring manager): lead with the kinds of systems being built and "
+        "the engineering skills they show (architecture, reliability, evaluation, AI integration), using the public "
+        "repositories and commits and the private themes. Present private work only as the themes describe it; "
+        "never invent project names, employers, numbers or features, and say nothing planned as if it were built."
     )
 
 
