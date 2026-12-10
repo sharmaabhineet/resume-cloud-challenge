@@ -123,6 +123,8 @@ resource "aws_s3_object" "files" {
   key      = "files/${each.value}"
   source   = "${local.website_src}/files/${each.value}"
   etag     = filemd5("${local.website_src}/files/${each.value}")
+  # served as a PDF (not application/octet-stream) so browsers open it and search engines index it
+  content_type = endswith(each.value, ".pdf") ? "application/pdf" : "application/octet-stream"
 }
 
 resource "aws_s3_object" "sitemap" {

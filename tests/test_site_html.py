@@ -81,3 +81,15 @@ def test_github_summary_is_hand_written_in_the_page():
     assert "multi-agent research orchestration platform" in wrap and "Project Gyaan" in wrap
     assert "Claude" not in wrap and "Bedrock" not in wrap
     assert "ai_summary" not in INDEX
+
+
+def test_project_pages_have_canonical_and_previews():
+    for slug in ("ask-my-docs", "trading-agent"):
+        page = (ROOT / "projects" / f"{slug}.html").read_text()
+        assert f'<link rel="canonical" href="https://portfolio.sharmaabhineet.com/projects/{slug}.html" />' in page
+        assert 'property="og:title"' in page and 'property="og:description"' in page
+
+
+def test_resume_pdf_is_served_as_pdf():
+    tf = (ROOT / "infra" / "s3-object-upload.tf").read_text()
+    assert '"application/pdf"' in tf
