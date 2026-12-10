@@ -44,9 +44,15 @@ def test_pinned_first_then_recent_public_filling_up():
     out = gf.select_repos(data([repo("resume-cloud-challenge")],
                                [repo("gyaan", "2026-09-17T12:00:00Z"), repo("resume-cloud-challenge"),
                                 repo("grpc-java", fork=True), repo("old", archived=True),
-                                repo("sharmaabhineet"), repo("hidden", private=True), repo("Coursera_Capstone")]),
-                          max_repos=6)
-    assert [r["name"] for r in out] == ["resume-cloud-challenge", "gyaan", "Coursera_Capstone"]
+                                repo("sharmaabhineet"), repo("hidden", private=True), repo("ml-notes"),
+                                repo("Coursera_Capstone", "2020-09-18T00:00:00Z")]),
+                          max_repos=6, now=gf.datetime(2026, 12, 10, tzinfo=gf.timezone.utc))
+    assert [r["name"] for r in out] == ["resume-cloud-challenge", "gyaan", "ml-notes"]  # 2020 repo is too old
+
+
+def test_old_pinned_repo_still_shows():
+    out = gf.select_repos(data([repo("SnipeIt", "2015-10-20T00:00:00Z")], []), now=gf.datetime(2026, 12, 10, tzinfo=gf.timezone.utc))
+    assert [r["name"] for r in out] == ["SnipeIt"]
 
 
 def test_private_pinned_repo_is_never_a_card():
@@ -55,7 +61,8 @@ def test_private_pinned_repo_is_never_a_card():
 
 
 def test_metadata_uses_last_push_and_respects_limit():
-    out = gf.select_repos(data([], [repo(f"r{i}", f"2026-0{i + 1}-01T00:00:00Z") for i in range(8)]), max_repos=3)
+    out = gf.select_repos(data([], [repo(f"r{i}", f"2026-0{i + 1}-01T00:00:00Z") for i in range(8)]), max_repos=3,
+                          now=gf.datetime(2026, 12, 10, tzinfo=gf.timezone.utc))
     assert len(out) == 3 and out[0]["updated_at"] == out[0]["pushed_at"] == "2026-01-01T00:00:00Z"
     assert out[0]["language"] == "Python" and out[0]["topics"] == ["ai"]
 

@@ -29,6 +29,7 @@ MAX_REPOS     = int(os.environ.get("MAX_REPOS", "6"))
 SNS_TOPIC_ARN = os.environ.get("SNS_TOPIC_ARN", "")
 SITE_URL      = os.environ.get("SITE_URL", "https://portfolio.sharmaabhineet.com")
 PRIVATE_WORK  = json.loads(os.environ.get("PRIVATE_WORK", "[]") or "[]")  # owner-written, public-safe themes
+RECENT_DAYS   = int(os.environ.get("RECENT_DAYS", "730"))  # unpinned repos must have a push this recent
 TIMEOUT       = 15
 ATTEMPTS      = 2
 
@@ -102,12 +103,13 @@ def _card(n):
     }
 
 
-def select_repos(data, max_repos=MAX_REPOS, user=GITHUB_USER):
-    """Pinned first (their order), then recently pushed public repos; never private, forked, archived or the
-    profile README repo; each repo once."""
+def select_repos(data, max_repos=MAX_REPOS, user=GITHUB_USER, now=None):
+    """Pinned first (their order), then public repos pushed in the last RECENT_DAYS, newest first; never private,
+    forked, archived or the profile README repo; each repo once."""
     u = data.get("user") or {}
     pinned = [n for n in (u.get("pinnedItems") or {}).get("nodes", []) if n]
-    recent = [n for n in (u.get("repositories") or {}).get("nodes", []) if n]
+    cutoff = ((now or datetime.now(timezone.utc)) - timedelta(days=RECENT_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    recent = [n for n in (u.get("repositories") or {}).get("nodes", []) if n and (n.get("pushedAt") or "") >= cutoff]
     out, seen = [], set()
     for n in pinned + recent:
         if (n["name"] in seen or n.get("isPrivate") or n.get("isFork") or n.get("isArchived")
