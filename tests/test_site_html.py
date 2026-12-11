@@ -28,7 +28,7 @@ def parse(src):
 def test_title_and_description_say_staff_software_engineer():
     assert re.search(r"<title>[^<]*Staff Software Engineer[^<]*</title>", INDEX)
     assert "Staff Backend Engineer" not in INDEX
-    desc = re.search(r'<meta name="description" content="([^"]+)"', INDEX).group(1)
+    desc = re.search(r'<meta name="description"[^>]*? content="([^"]+)"', INDEX).group(1)
     assert 50 <= len(desc) <= 200 and "Staff Software Engineer" in desc
 
 
@@ -40,8 +40,8 @@ def test_one_h1_and_every_image_has_alt():
 
 
 def test_no_js_fallbacks_match_the_experience_timeline():
-    assert 'id="statCloudExp">10+<' in INDEX and 'id="cloudExp">~10<' in INDEX
-    assert "yearsFrom('2016-06-01')" in INDEX and 'id="statOverallExp">16+<' in INDEX
+    assert 'data-years="cloud">10<' in INDEX and 'data-years="total">16<' in INDEX
+    assert '"cloud_start": "2016-06-01"' in INDEX
 
 
 def test_gyaan_is_featured_with_public_links_and_no_unbuilt_claims():
@@ -99,3 +99,43 @@ def test_project_pages_have_canonical_and_previews():
 def test_resume_pdf_is_served_as_pdf():
     tf = (ROOT / "infra" / "s3-object-upload.tf").read_text()
     assert '"application/pdf"' in tf
+
+
+def _career():
+    import json
+    return json.loads(re.search(r'<script type="application/json" id="career">(.*?)</script>', INDEX).group(1))
+
+
+def test_every_years_number_comes_from_the_career_source():
+    import json
+    # visible numbers are data-years spans; no hard-coded "N+ years" left anywhere else in the page text
+    assert INDEX.count('data-years="total"') >= 3 and INDEX.count('data-years="cloud"') >= 2
+    fallbacks = {k: set(re.findall(rf'data-years="{k}">(\d+)<', INDEX)) for k in ("total", "cloud")}
+    assert all(len(v) == 1 for v in fallbacks.values()), fallbacks  # every fallback shows the same number
+    total = fallbacks["total"].pop()
+    for text in re.findall(r'content="[^"]*?(\d+)\+ years', INDEX) + re.findall(r'"description": "[^"]*?(\d+)\+ years', INDEX):
+        assert text == total
+    assert re.search(r'title="(\d+)\+ years of deep expertise"', INDEX).group(1) == total
+    assert "15+" not in INDEX and "~16" not in INDEX
+    assert set(_career()) == {"start", "break_start", "break_end", "cloud_start"}
+    json.dumps(_career())
+
+
+def test_chat_assistant_uses_the_same_career_dates():
+    chat = (ROOT / "infra" / "lambda" / "chat_agent.py").read_text()
+    m = re.search(r"^CAREER = (\{.*?\})$", chat, re.M)
+    import json
+    assert json.loads(m.group(1)) == _career()
+    assert "15+" not in chat and "{total_years}+" in chat and "{cloud_years}+" in chat
+
+
+def test_static_fallback_years_are_current():
+    """The no-JavaScript fallback should match what the page computes today (warns, doesn't fail a deploy)."""
+    import datetime
+    import warnings
+    c = {k: datetime.date.fromisoformat(v) for k, v in _career().items()}
+    today = datetime.date.today()
+    total = int(((c["break_start"] - c["start"]).days + (today - c["break_end"]).days) / 365.25)
+    shown = int(re.search(r'data-years="total">(\d+)<', INDEX).group(1))
+    if shown != total:
+        warnings.warn(f"index.html fallback says {shown}+ years; today it is {total}+. Update the data-years spans.")

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Abhineet Sharma — Staff Software Engineer with 15+ years in backend engineering, distributed systems and ad tech, writing about AI-native software architecture." />
+  <meta name="description" data-years-template="Abhineet Sharma — Staff Software Engineer with {total}+ years in backend engineering, distributed systems and ad tech, writing about AI-native software architecture." content="Abhineet Sharma — Staff Software Engineer with 16+ years in backend engineering, distributed systems and ad tech, writing about AI-native software architecture." />
   <title>Abhineet Sharma — Staff Software Engineer</title>
   <link rel="canonical" href="https://portfolio.sharmaabhineet.com/" />
   <link rel="icon" type="image/jpeg" href="images/Avatar.jpg" />
@@ -14,7 +14,7 @@
   <!-- Open Graph -->
   <meta property="og:type"        content="profile" />
   <meta property="og:title"       content="Abhineet Sharma — Staff Software Engineer" />
-  <meta property="og:description" content="Staff Software Engineer with 15+ years in backend engineering, distributed systems and ad tech, writing about AI-native software architecture." />
+  <meta property="og:description" data-years-template="Staff Software Engineer with {total}+ years in backend engineering, distributed systems and ad tech, writing about AI-native software architecture." content="Staff Software Engineer with 16+ years in backend engineering, distributed systems and ad tech, writing about AI-native software architecture." />
   <meta property="og:url"         content="https://portfolio.sharmaabhineet.com/" />
   <meta property="og:image"       content="https://portfolio.sharmaabhineet.com/images/Avatar.jpg" />
   <meta property="profile:first_name" content="Abhineet" />
@@ -23,11 +23,11 @@
   <!-- Twitter Card -->
   <meta name="twitter:card"        content="summary" />
   <meta name="twitter:title"       content="Abhineet Sharma — Staff Software Engineer" />
-  <meta name="twitter:description" content="Staff Software Engineer with 15+ years in backend engineering, distributed systems and ad tech, writing about AI-native software architecture." />
+  <meta name="twitter:description" data-years-template="Staff Software Engineer with {total}+ years in backend engineering, distributed systems and ad tech, writing about AI-native software architecture." content="Staff Software Engineer with 16+ years in backend engineering, distributed systems and ad tech, writing about AI-native software architecture." />
   <meta name="twitter:image"       content="https://portfolio.sharmaabhineet.com/images/Avatar.jpg" />
 
   <!-- JSON-LD Person schema -->
-  <script type="application/ld+json">
+  <script type="application/ld+json" id="person-ld">
   {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -57,7 +57,7 @@
       "https://github.com/sharmaabhineet",
       "https://medium.com/@sharmaabhineet"
     ],
-    "description": "Staff Software Engineer with 15+ years in backend engineering, distributed systems and ad tech, writing about AI-native software architecture.",
+    "description": "Staff Software Engineer with 16+ years in backend engineering, distributed systems and ad tech, writing about AI-native software architecture.",
     "address": {
       "@type": "PostalAddress",
       "addressLocality": "New York",
@@ -214,11 +214,11 @@
           <p class="about-text">
             I care about systems that survive scale, teams that can reason about complexity,
             and software that remains operable after the original builders move on. Across
-            <strong id="overallExp">~16</strong> years, I have built and evolved backend
+            <strong><span data-years="total">16</span>+</strong> years, I have built and evolved backend
             platforms in Java, cloud infrastructure, distributed systems, and data-heavy
             product environments.
             <br /><br />
-            Overall <strong id="cloudExp">~10</strong> years of cloud experience, currently at Yieldmo —
+            Overall <strong><span data-years="cloud">10</span>+</strong> years of cloud experience, currently at Yieldmo —
             shipping video ad-tech features that measurably move advertiser
             spend on a platform processing billions of ad requests daily.
             <br /><br />
@@ -236,13 +236,13 @@
           <div class="row g-3">
             <div class="col-6">
               <div class="stat-badge">
-                <div class="stat-num" id="statOverallExp">16+</div>
+                <div class="stat-num"><span data-years="total">16</span>+</div>
                 <div class="stat-label">Years Experience</div>
               </div>
             </div>
             <div class="col-6">
               <div class="stat-badge">
-                <div class="stat-num" id="statCloudExp">10+</div>
+                <div class="stat-num"><span data-years="cloud">10</span>+</div>
                 <div class="stat-label">Years Cloud</div>
               </div>
             </div>
@@ -323,7 +323,7 @@
             </div>
             <p class="radar-desc">Production-hardened. High confidence for mission-critical systems.</p>
             <div class="skill-chips">
-              <span class="chip featured" title="15+ years of deep expertise">Java</span>
+              <span class="chip featured" title="16+ years of deep expertise" data-years-title="{total}+ years of deep expertise">Java</span>
               <span class="chip featured">Distributed Systems</span>
               <span class="chip featured">Microservices</span>
               <span class="chip">SQL</span>
@@ -475,7 +475,7 @@
 
       <div class="experience-summary" data-aos="fade-up">
         <p>
-          Across 15+ years, my work has moved from enterprise Java platforms and
+          Across <span data-years="total">16</span>+ years, my work has moved from enterprise Java platforms and
           supply-chain systems to cloud-native, high-throughput backend services.
           The common thread has been building systems that are easier to reason
           about, operate, and evolve, with recent work focused on ad-tech platforms
@@ -1087,19 +1087,26 @@
   <script src="scripts/main.js"></script>
   <!-- API config generated by Terraform (sets window.COUNTER_API_URL) -->
   <script>window.COUNTER_API_URL = null; window.CHAT_API_URL = null; window.CHAT_TOKEN_URL = null;</script>
+  <!-- Career dates: the single source for every "years of experience" number on the site (and the chat assistant's
+       copy in infra/lambda/chat_agent.py, kept equal by tests/test_site_html.py). Master's 2014-07 to 2016-06 is
+       not counted as work; cloud counts from Workiva (Jun 2016). -->
+  <script type="application/json" id="career">{"start": "2008-07-07", "break_start": "2014-07-01", "break_end": "2016-06-01", "cloud_start": "2016-06-01"}</script>
   <script src="scripts/config.js" onerror="void 0"></script>
 
   <script>
     var MS_PER_DAY = 1000 * 3600 * 24;
 
-    function yearsFrom(dt) {
-      return Math.floor((Date.now() - new Date(dt)) / MS_PER_DAY / 365.25);
+    // Years of experience: ONE source (the #career dates below). Every number on the page, the descriptions and the
+    // JSON-LD are filled from it; the numbers written in the HTML are only the fallback for readers without JavaScript.
+    var CAREER = JSON.parse(document.getElementById('career').textContent);
+
+    function yearsBetween(from, to) {
+      return (to - new Date(from)) / MS_PER_DAY / 365.25;
     }
 
-    function yearsWithBreak(start, breakStart, breakEnd) {
-      var pre  = new Date(breakStart) - new Date(start);
-      var post = Date.now() - new Date(breakEnd);
-      return Math.floor((pre + post) / MS_PER_DAY / 365.25);
+    function careerYears(now) {
+      var total = yearsBetween(CAREER.start, new Date(CAREER.break_start)) + yearsBetween(CAREER.break_end, now);
+      return { total: Math.floor(total), cloud: Math.floor(yearsBetween(CAREER.cloud_start, now)) };
     }
 
     function durationStr(dt) {
@@ -1109,13 +1116,27 @@
       return mos === 0 ? yrs + ' yrs' : yrs + ' yrs ' + mos + ' mos';
     }
 
-    var overallYrs = yearsWithBreak('2008-07-07', '2014-07-01', '2016-06-01');
-    var cloudYrs   = yearsFrom('2016-06-01');  // cloud since Workiva (Jun 2016)
-
-    document.getElementById('overallExp').textContent     = '~' + overallYrs;
-    document.getElementById('cloudExp').textContent       = '~' + cloudYrs;
-    document.getElementById('statOverallExp').textContent = overallYrs + '+';
-    document.getElementById('statCloudExp').textContent   = cloudYrs + '+';
+    var YEARS = careerYears(new Date());
+    function fillYears(text) {
+      return text.replace('{total}', YEARS.total).replace('{cloud}', YEARS.cloud);
+    }
+    document.querySelectorAll('[data-years]').forEach(function(el) {
+      el.textContent = YEARS[el.getAttribute('data-years')];
+    });
+    document.querySelectorAll('[data-years-title]').forEach(function(el) {
+      el.title = fillYears(el.getAttribute('data-years-title'));
+    });
+    document.querySelectorAll('meta[data-years-template]').forEach(function(el) {
+      el.setAttribute('content', fillYears(el.getAttribute('data-years-template')));
+    });
+    (function() {
+      var ld = document.getElementById('person-ld');
+      try {
+        var person = JSON.parse(ld.textContent);
+        person.description = fillYears(document.querySelector('meta[property="og:description"]').getAttribute('data-years-template'));
+        ld.textContent = JSON.stringify(person);
+      } catch (e) { /* keep the static JSON-LD */ }
+    })();
     document.getElementById('currentRoleExp').textContent = durationStr('2019-11-01');
     document.getElementById('footerYear').textContent = new Date().getFullYear();
 
