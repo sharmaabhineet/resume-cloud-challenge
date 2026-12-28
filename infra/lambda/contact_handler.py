@@ -2,6 +2,7 @@
 Contact Form Handler
 Receives POST body with name/email/message, sends email via SES.
 """
+import html
 import json
 import os
 import re
@@ -60,6 +61,7 @@ def handler(event, context):
     if not EMAIL_RE.match(email):
         return respond(400, {"error": "Invalid email address"})
 
+    name = " ".join(name.split())  # no line breaks in the subject line
     subject = f"Resume Contact: {name}"
     text_body = (
         f"Name:    {name}\n"
@@ -67,10 +69,10 @@ def handler(event, context):
         f"Message:\n{message}\n"
     )
     html_body = f"""
-<p><strong>Name:</strong> {name}</p>
-<p><strong>Email:</strong> <a href="mailto:{email}">{email}</a></p>
+<p><strong>Name:</strong> {html.escape(name)}</p>
+<p><strong>Email:</strong> <a href="mailto:{html.escape(email)}">{html.escape(email)}</a></p>
 <hr />
-<p>{message.replace(chr(10), '<br>')}</p>
+<p>{html.escape(message).replace(chr(10), '<br>')}</p>
 """
 
     try:

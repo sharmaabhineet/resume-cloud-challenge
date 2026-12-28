@@ -51,3 +51,15 @@ def test_trap_fields_give_autofill_nothing_to_match():
         assert a.get("autocomplete") == "new-password"
     assert 'id="hp-website"' not in INDEX and 'id="hp-phone"' not in INDEX
     assert ">Website</label>" not in INDEX and ">Phone</label>" not in INDEX
+
+
+def test_visitor_text_is_escaped_in_the_html_email(monkeypatch):
+    resp, ses = post(monkeypatch, name="<b>Ann</b>", message='<a href="x">click</a>\nline2')
+    html = ses.sent[0]["Message"]["Body"]["Html"]["Data"]
+    assert "<b>Ann</b>" not in html and "&lt;b&gt;Ann&lt;/b&gt;" in html
+    assert '<a href="x">' not in html and "line2" in html and "<br>" in html
+
+
+def test_newlines_in_name_do_not_reach_the_subject(monkeypatch):
+    resp, ses = post(monkeypatch, name="Ann\r\nBcc: x@y.z")
+    assert "\n" not in ses.sent[0]["Message"]["Subject"]["Data"]

@@ -86,13 +86,13 @@ resource "aws_cloudfront_function" "resume_redirect" {
   EOF
 }
 
-# Redirect distribution: resume.sharmaabhineet.com → portfolio.sharmaabhineet.com
+# Redirect distribution: resume. and www.sharmaabhineet.com → portfolio.sharmaabhineet.com
 resource "aws_cloudfront_distribution" "resume_redirect" {
   enabled         = true
   http_version    = "http2"
   is_ipv6_enabled = true
   price_class     = "PriceClass_All"
-  aliases         = ["resume.${var.domain_name}"]
+  aliases         = ["resume.${var.domain_name}", "www.${var.domain_name}"]
 
   origin {
     origin_id   = aws_s3_bucket_website_configuration.website.website_endpoint
