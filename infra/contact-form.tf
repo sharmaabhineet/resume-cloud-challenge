@@ -89,7 +89,7 @@ resource "aws_iam_role_policy" "lambda_contact_handler" {
 
 resource "aws_cloudwatch_log_group" "contact_handler" {
   name              = "/aws/lambda/resume-contact-handler"
-  retention_in_days = 14
+  retention_in_days = 90 # low traffic: keep a quarter to check for dropped messages
 }
 
 resource "aws_lambda_function" "contact_handler" {
