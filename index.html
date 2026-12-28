@@ -1002,12 +1002,12 @@
             </div>
             <!-- Honeypot fields — hidden from humans, bots fill these in -->
             <div class="hp-field" aria-hidden="true" tabindex="-1">
-              <label for="hp-website">Website</label>
-              <input type="text" id="hp-website" name="website" tabindex="-1" autocomplete="off" />
+              <label for="hp-a">Leave this empty</label>
+              <input type="text" id="hp-a" name="hp_field_a" tabindex="-1" autocomplete="new-password" />
             </div>
             <div class="hp-field" aria-hidden="true" tabindex="-1">
-              <label for="hp-phone">Phone</label>
-              <input type="text" id="hp-phone" name="phone" tabindex="-1" autocomplete="off" />
+              <label for="hp-b">Leave this empty too</label>
+              <input type="text" id="hp-b" name="hp_field_b" tabindex="-1" autocomplete="new-password" />
             </div>
             <div id="contactStatus" class="contact-status" style="display:none;"></div>
             <button type="submit" class="btn-accent" id="contactSubmit">
@@ -1273,8 +1273,8 @@
           name:    document.getElementById('contactName').value,
           email:   document.getElementById('contactEmail').value,
           message: document.getElementById('contactMessage').value,
-          website: document.getElementById('hp-website').value,
-          phone:   document.getElementById('hp-phone').value,
+          hp_field_a: document.getElementById('hp-a').value,
+          hp_field_b: document.getElementById('hp-b').value,
         }),
       })
         .then(function(r) { return r.json(); })
