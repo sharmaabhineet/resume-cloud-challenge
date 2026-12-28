@@ -20,6 +20,8 @@ CORS_HEADERS = {
     "Content-Type":                 "application/json",
 }
 
+HONEYPOT_FIELDS = ("hp_field_a", "hp_field_b")
+
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
@@ -41,9 +43,11 @@ def handler(event, context):
     except Exception:
         return respond(400, {"error": "Invalid JSON"})
 
-    # Honeypot — bots fill hidden fields, humans don't
-    if body.get("website") or body.get("phone"):
-        print("Honeypot triggered — likely bot submission")
+    # Honeypot: hidden fields humans never see. Their names and labels give browser
+    # autofill nothing to match (the old "website"/"phone" traps caught real people).
+    filled = [f for f in HONEYPOT_FIELDS if body.get(f)]
+    if filled:
+        print(f"Honeypot triggered ({', '.join(filled)}) - likely bot submission")
         return respond(200, {"ok": True, "message": "Thanks! I'll get back to you soon."})
 
     name    = (body.get("name")    or "").strip()[:100]
