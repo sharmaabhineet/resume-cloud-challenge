@@ -36,7 +36,12 @@ resource "aws_route53_record" "google_site_verification" {
   name    = var.domain_name
   type    = "TXT"
   ttl     = 300
-  records = ["google-site-verification=aJ0nkqUollBv9IuFXoOL00i5TfSNM1TMwAkZIeRAkGU"]
+  # Apex TXT holds every apex TXT value; anything added only in the console is wiped on the next deploy.
+  records = [
+    "google-site-verification=aJ0nkqUollBv9IuFXoOL00i5TfSNM1TMwAkZIeRAkGU",
+    "zoho-verification=zb14088588.zmverify.zoho.com",
+    "v=spf1 include:zohomail.com ~all",
+  ]
 }
 
 resource "aws_route53_record" "resume_redirect" {
